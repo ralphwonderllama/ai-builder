@@ -1,0 +1,18 @@
+.vercel
+.env*
+node_modules/
+*.db
+*.json.lock
+chrome_history.db
+chrome_local_state.json
+safari_history.db
+knowledgeC.db
+Notes/
+Projects/
+Scheduled/
+starter-data/
+.agents/
+.claude/
+skills/
+skills-lock.json
+Prompt efficiency.rtf

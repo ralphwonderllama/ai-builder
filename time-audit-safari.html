@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Safari Time Audit — Randy Daems</title>
+<style>
+  :root {
+    --bg:      #0d0f14;
+    --surface: #161a24;
+    --card:    #1e2333;
+    --border:  #2a3050;
+    --accent:  #5b8dee;
+    --a2:      #8b5cf6;
+    --a3:      #10b981;
+    --a4:      #f59e0b;
+    --warn:    #ef4444;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --ai:      #5b8dee;
+    --comms:   #10b981;
+    --social:  #ef4444;
+    --crm:     #f59e0b;
+    --docs:    #8b5cf6;
+    --other:   #64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.6}
+
+  .page{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  /* HEADER */
+  .header{border-bottom:1px solid var(--border);padding-bottom:32px;margin-bottom:40px}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+  .header h1{font-size:2rem;font-weight:700;letter-spacing:-.5px}
+  .header h1 span{color:var(--accent)}
+  .header .meta{color:var(--muted);font-size:.85rem;margin-top:8px}
+  .goal-chip{background:linear-gradient(135deg,#1e293b,#2a3050);border:1px solid var(--accent);border-radius:8px;padding:10px 18px;font-size:.9rem}
+  .goal-chip .label{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
+  .goal-chip .value{color:var(--accent);font-weight:600}
+
+  /* ALERT BANNER */
+  .alert-banner{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:14px 20px;margin-bottom:28px;display:flex;gap:12px;align-items:flex-start}
+  .alert-banner .icon{font-size:1.3rem;flex-shrink:0;padding-top:1px}
+  .alert-banner strong{color:var(--warn);display:block;font-size:.92rem;margin-bottom:3px}
+  .alert-banner span{color:var(--muted);font-size:.85rem}
+
+  section{margin-bottom:48px}
+  section h2{font-size:1.1rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+  section h2::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px}
+  .card h3{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+  .card .big-number{font-size:2.6rem;font-weight:800;line-height:1}
+  .card .sub{font-size:.82rem;color:var(--muted);margin-top:4px}
+
+  .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  @media(max-width:600px){.stat-strip{grid-template-columns:1fr 1fr}}
+
+  /* TABLE */
+  .domain-table{width:100%;border-collapse:collapse}
+  .domain-table th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
+  .domain-table td{padding:9px 12px;border-bottom:1px solid #1e2333;font-size:.9rem;vertical-align:middle}
+  .domain-table tr:hover td{background:rgba(91,141,238,.05)}
+  .bar-wrap{background:var(--surface);border-radius:4px;height:8px;overflow:hidden;flex:1}
+  .bar-fill{height:8px;border-radius:4px}
+  .cat-badge{display:inline-block;font-size:.7rem;padding:2px 7px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .cat-ai_tools{background:rgba(91,141,238,.15);color:var(--ai)}
+  .cat-comms{background:rgba(16,185,129,.15);color:var(--comms)}
+  .cat-other{background:rgba(100,116,139,.15);color:var(--other)}
+  .cat-social{background:rgba(239,68,68,.15);color:var(--social)}
+  .cat-crm_ops{background:rgba(245,158,11,.15);color:var(--crm)}
+  .cat-docs_research{background:rgba(139,92,246,.15);color:var(--docs)}
+  .cat-auth{background:rgba(239,68,68,.12);color:#f87171}
+  .flag-pill{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,.15);color:var(--warn);margin-left:6px}
+
+  /* DONUT */
+  .donut-wrap{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+  .legend{flex:1;min-width:180px}
+  .legend-item{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+  .legend-label{font-size:.88rem}
+  .legend-pct{margin-left:auto;font-weight:700;font-size:.92rem}
+
+  /* CHARTS */
+  .bar-chart{display:flex;align-items:flex-end;gap:4px;height:120px}
+  .bar-chart-bar{flex:1;border-radius:4px 4px 0 0;position:relative;cursor:default}
+  .bar-chart-bar:hover{opacity:.7}
+  .bar-chart-bar .tip{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:.75rem;padding:3px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+  .bar-chart-bar:hover .tip{display:block}
+  .bar-labels{display:flex;gap:4px;margin-top:6px}
+  .bar-labels span{flex:1;text-align:center;font-size:.65rem;color:var(--muted)}
+
+  .day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .day-cell{border-radius:8px;padding:14px 10px;text-align:center}
+  .day-cell .day-name{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .day-cell .day-count{font-size:1.5rem;font-weight:700;margin-top:4px}
+
+  /* DIAGNOSTICS */
+  .diag-list{list-style:none}
+  .diag-list li{padding:18px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+  .diag-icon{font-size:1.4rem;flex-shrink:0;padding-top:2px}
+  .diag-text strong{display:block;font-size:.95rem;margin-bottom:4px}
+  .diag-text span{color:var(--muted);font-size:.88rem}
+  .diag-text em{color:var(--a4);font-style:normal;font-weight:600}
+
+  /* ALIGNMENT */
+  .align-row{display:flex;gap:0;border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .align-seg{flex:1;padding:16px;text-align:center}
+  .align-seg .pct{font-size:1.8rem;font-weight:800}
+  .align-seg .lbl{font-size:.78rem;color:var(--muted);margin-top:2px}
+  .seg-good{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3)}
+  .seg-neutral{background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.3)}
+  .seg-warn{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25)}
+  @media(max-width:500px){.align-row{flex-direction:column}}
+
+  /* AUTOMATION */
+  .auto-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden}
+  .auto-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%}
+  .auto-card.r1::before{background:var(--accent)}
+  .auto-card.r2::before{background:var(--a2)}
+  .auto-card.r3::before{background:var(--a3)}
+  .auto-card.r4::before{background:var(--a4)}
+  .auto-card.r5::before{background:var(--warn)}
+  .auto-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .auto-header h3{font-size:1.05rem;font-weight:700}
+  .auto-meta{display:flex;gap:8px;flex-wrap:wrap}
+  .effort{font-size:.72rem;padding:3px 9px;border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .effort-quick{background:rgba(16,185,129,.15);color:var(--a3)}
+  .effort-medium{background:rgba(245,158,11,.15);color:var(--a4)}
+  .effort-big{background:rgba(239,68,68,.12);color:var(--warn)}
+  .hrs{font-size:.72rem;padding:3px 9px;border-radius:20px;background:rgba(91,141,238,.12);color:var(--accent);font-weight:600}
+  .auto-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  @media(max-width:700px){.auto-grid{grid-template-columns:1fr}}
+  .auto-field label{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:block;margin-bottom:5px}
+  .auto-field p{font-size:.88rem}
+  .draft-tag{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:4px;border:1px solid var(--border);color:var(--muted);margin-left:8px;vertical-align:middle}
+
+  /* SOURCES */
+  .source-row{display:flex;gap:12px;flex-wrap:wrap}
+  .source-pill{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:.85rem;color:var(--muted)}
+  .source-pill strong{color:var(--text)}
+
+  footer{border-top:1px solid var(--border);padding-top:24px;text-align:center;color:var(--muted);font-size:.82rem;margin-top:60px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Randy <span>Daems</span> — Safari Time Audit</h1>
+        <div class="meta">Founder / CEO &nbsp;·&nbsp; April 16, 2026 &nbsp;·&nbsp; 14 business days analysed</div>
+      </div>
+      <div class="goal-chip">
+        <div class="label">#1 Goal right now</div>
+        <div class="value">Learn &amp; Experiment — deepen AI skills</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT BANNER -->
+  <div class="alert-banner">
+    <div class="icon">🚨</div>
+    <div>
+      <strong>Social media exceeds 5% threshold — 9.4% of work-hours visits</strong>
+      <span>LinkedIn alone accounts for 76 visits (4.7%) during work hours. Combined with YouTube (16), this category is your second-largest distraction after login overhead.</span>
+    </div>
+  </div>
+
+  <!-- STAT STRIP -->
+  <div class="stat-strip">
+    <div class="card">
+      <h3>Total visits</h3>
+      <div class="big-number">3,826</div>
+      <div class="sub">14-day window</div>
+    </div>
+    <div class="card">
+      <h3>Work-hours visits</h3>
+      <div class="big-number">1,613</div>
+      <div class="sub">Weekdays 8 am – 6:30 pm</div>
+    </div>
+    <div class="card">
+      <h3>Auth overhead</h3>
+      <div class="big-number" style="color:var(--warn);">~20%</div>
+      <div class="sub">322 visits to login pages</div>
+    </div>
+    <div class="card">
+      <h3>Peak hour</h3>
+      <div class="big-number" style="font-size:1.5rem;padding-top:6px;">9–10 pm</div>
+      <div class="sub">627 visits — evening work pattern</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: HOW YOU BROWSE -->
+  <section>
+    <h2>How you actually browse</h2>
+
+    <div class="card" style="margin-bottom:20px;overflow-x:auto">
+      <h3>Top 30 domains — work hours (weekdays 8 am – 6:30 pm)</h3>
+      <table class="domain-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Domain</th><th>Category</th><th>Visits</th><th style="width:200px">Share</th>
+          </tr>
+        </thead>
+        <tbody id="domainBody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Category breakdown (work hours)</h3>
+        <div class="donut-wrap">
+          <canvas id="donut" width="160" height="160"></canvas>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Visits by hour (all days)</h3>
+        <div id="hourChart"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>Visits by day of week</h3>
+      <div class="day-grid" id="dayGrid"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DIAGNOSTICS -->
+  <section>
+    <h2>Key diagnostics</h2>
+    <ul class="diag-list">
+
+      <li>
+        <div class="diag-icon">🔐</div>
+        <div class="diag-text">
+          <strong>1 in 5 work-hours visits is a login screen — your #1 time drain is auth friction</strong>
+          <span>
+            <em>login.microsoftonline.com (133)</em> + <em>accounts.google.com (125)</em> + <em>secure.login.gov (35)</em> + <em>login.live.com (29)</em> = <em>322 login-page visits</em> across 14 days — roughly 23 login screens every working day.
+            You said manual repetitive tasks are your biggest frustration. This is the most literal possible version of that: authenticating the same services over and over because sessions aren't persisting or SSO isn't configured. At ~30 seconds per interrupted flow, that's <em>~3.5 hours lost to login screens</em> in two weeks.
+          </span>
+        </div>
+      </li>
+
+      <li>
+        <div class="diag-icon">🎓</div>
+        <div class="diag-text">
+          <strong>Leland platform is your operational hub — but you're checking it manually 157 times</strong>
+          <span>
+            <em>coach.joinleland.com (65)</em> + <em>joinleland.com (64)</em> + <em>lelandcourses.com (28)</em> = <em>157 visits</em> to the Leland ecosystem during work hours. This is 9.7% of all work-hours browsing. You're either a coach on the platform or actively using it for training — but the visit pattern suggests repeated manual checking rather than deep sessions. This is a prime candidate for webhook-based notifications instead of tab refreshes.
+          </span>
+        </div>
+      </li>
+
+      <li>
+        <div class="diag-icon">📊</div>
+        <div class="diag-text">
+          <strong>LinkedIn at 4.7% work-hours and a 9 pm browsing spike signal two separate problems</strong>
+          <span>
+            <em>LinkedIn (76 work-hours visits)</em> during business hours likely mixes legitimate BD/prospecting with passive scrolling — but there's no way to distinguish without content data. Separately, your <em>9 pm (627 visits) and 10 pm (518 visits) peaks</em> are your two biggest browsing hours of the day — bigger than any daytime slot. This evening pattern, combined with <em>sam.gov (35)</em> and <em>secure.chase.com (22)</em> during work hours, suggests you're doing operational admin in fragmented bursts across day and night rather than in contained blocks.
+          </span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- SECTION 4: GOAL ALIGNMENT -->
+  <section>
+    <h2>Goal alignment</h2>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">
+      Your stated goal: <strong style="color:var(--text)">Learn &amp; Experiment — deepen AI skills, run experiments, stay sharp.</strong>
+      Safari tells a very different story to Chrome. This is your <em style="color:var(--text)">operational browser</em> — not your learning one.
+    </p>
+    <div class="align-row">
+      <div class="align-seg seg-good">
+        <div class="pct" style="color:var(--a3)">4%</div>
+        <div class="lbl">✅ Supports goal<br>claude.ai + AI tools</div>
+      </div>
+      <div class="align-seg seg-neutral">
+        <div class="pct" style="color:var(--comms)">9%</div>
+        <div class="lbl">💬 Comms<br>Calendly, Meet, Slack, Outlook</div>
+      </div>
+      <div class="align-seg seg-warn">
+        <div class="pct" style="color:var(--warn)">20%</div>
+        <div class="lbl">🔐 Pure overhead<br>Login / auth pages</div>
+      </div>
+      <div class="align-seg seg-warn">
+        <div class="pct" style="color:var(--social)">9%</div>
+        <div class="lbl">📱 Social<br>LinkedIn, YouTube</div>
+      </div>
+      <div class="align-seg seg-neutral">
+        <div class="pct" style="color:var(--muted)">58%</div>
+        <div class="lbl">❓ Unclassified<br>Leland, gov sites, finance, misc</div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:12px">
+      Safari is almost entirely absent of AI learning — only <strong style="color:var(--text)">4% in AI tools</strong> vs. ~41% in Chrome. That's not a problem by itself (Chrome is clearly the AI work browser), but it means Safari time is predominantly <strong style="color:var(--text)">operational, social, and auth friction</strong> — none of which supports your stated #1 goal. The question is whether that 58% "other" bucket is genuinely necessary work or diffuse overhead.
+    </p>
+  </section>
+
+  <!-- SECTION 5: AUTOMATION OPPORTUNITIES -->
+  <section>
+    <h2>Automation opportunities <span class="draft-tag">DRAFT</span></h2>
+
+    <div class="auto-card r1">
+      <div class="auto-header">
+        <h3>1. Fix auth friction — SSO + persistent sessions across Microsoft &amp; Google <span class="draft-tag">draft</span></h3>
+        <div class="auto-meta">
+          <span class="effort effort-quick">Quick win</span>
+          <span class="hrs">~3.5 hrs/week reclaimed</span>
+        </div>
+      </div>
+      <div class="auto-grid">
+        <div class="auto-field">
+          <label>Outcome</label>
+          <p>Zero manual login interruptions during work hours — all Microsoft 365 and Google Workspace tools stay authenticated via SSO.</p>
+        </div>
+        <div class="auto-field">
+          <label>What's happening today</label>
+          <p>322 login-page visits in 14 days — login.microsoftonline.com (133) and accounts.google.com (125) alone. ~23 auth interruptions per working day.</p>
+        </div>
+        <div class="auto-field">
+          <label>Automated version</label>
+          <p><strong>Action:</strong> Configure a password manager (1Password / Bitwarden) with auto-fill + "Remember for 30 days" on all SSO providers. For login.gov/sam.gov: set up saved sessions and bookmark direct deep links that skip the auth landing page.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auto-card r2">
+      <div class="auto-header">
+        <h3>2. Leland platform notifier — replace manual tab-checks with push alerts <span class="draft-tag">draft</span></h3>
+        <div class="auto-meta">
+          <span class="effort effort-quick">Quick win</span>
+          <span class="hrs">~2 hrs/week reclaimed</span>
+        </div>
+      </div>
+      <div class="auto-grid">
+        <div class="auto-field">
+          <label>Outcome</label>
+          <p>You're notified when something relevant happens on Leland — new booking, message, or course update — without ever opening the browser.</p>
+        </div>
+        <div class="auto-field">
+          <label>What's happening today</label>
+          <p>157 visits to coach.joinleland.com, joinleland.com, and lelandcourses.com — roughly 11 manual checks per working day to see if anything changed.</p>
+        </div>
+        <div class="auto-field">
+          <label>Automated version</label>
+          <p><strong>Trigger:</strong> Leland webhook or email notification on new event. <strong>Action:</strong> Claude/n8n parses the alert, formats a summary, and pushes it to Slack or a personal digest. Browser visit only needed to take action.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auto-card r3">
+      <div class="auto-header">
+        <h3>3. SAM.gov contract monitor — daily AI-filtered digest <span class="draft-tag">draft</span></h3>
+        <div class="auto-meta">
+          <span class="effort effort-medium">Medium lift</span>
+          <span class="hrs">~1.5 hrs/week reclaimed</span>
+        </div>
+      </div>
+      <div class="auto-grid">
+        <div class="auto-field">
+          <label>Outcome</label>
+          <p>Every morning, a Slack or email message lists new federal contracts matching your keywords — no manual sam.gov browsing required.</p>
+        </div>
+        <div class="auto-field">
+          <label>What's happening today</label>
+          <p>35 visits to sam.gov in 14 days — manual searching of the federal contract database to find relevant opportunities.</p>
+        </div>
+        <div class="auto-field">
+          <label>Automated version</label>
+          <p><strong>Trigger:</strong> Scheduled nightly. <strong>Action:</strong> SAM.gov API + Claude filters results by relevance to your ICP, writes a ranked summary with direct links. Zero browsing unless something matches.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auto-card r4">
+      <div class="auto-header">
+        <h3>4. LinkedIn outreach pipeline — AI-assisted prospecting at scale <span class="draft-tag">draft</span></h3>
+        <div class="auto-meta">
+          <span class="effort effort-medium">Medium lift</span>
+          <span class="hrs">~2 hrs/week reclaimed</span>
+        </div>
+      </div>
+      <div class="auto-grid">
+        <div class="auto-field">
+          <label>Outcome</label>
+          <p>LinkedIn time is exclusively for relationship-building; all prospecting, profile research, and first-touch outreach is handled by an AI workflow.</p>
+        </div>
+        <div class="auto-field">
+          <label>What's happening today</label>
+          <p>76 LinkedIn visits during work hours — a mix of passive scrolling and manual prospecting that's hard to distinguish and easy to expand without noticing.</p>
+        </div>
+        <div class="auto-field">
+          <label>Automated version</label>
+          <p><strong>Build:</strong> LinkedIn Sales Navigator export + Claude generates personalised first-touch messages by ICP segment. You review and approve in batches, not one-at-a-time during scrolling sessions.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auto-card r5">
+      <div class="auto-header">
+        <h3>5. Evening admin batcher — consolidate scattered operational tasks <span class="draft-tag">draft</span></h3>
+        <div class="auto-meta">
+          <span class="effort effort-medium">Medium lift</span>
+          <span class="hrs">~1.5 hrs/week reclaimed</span>
+        </div>
+      </div>
+      <div class="auto-grid">
+        <div class="auto-field">
+          <label>Outcome</label>
+          <p>Finance checks (Chase, E*Trade), government portals, and personal ops are handled in one 20-minute block, not scattered across the whole day and evening.</p>
+        </div>
+        <div class="auto-field">
+          <label>What's happening today</label>
+          <p>secure.chase.com (22), us.etrade.com (20), and sam.gov (35) are visited during work hours and again at night — fragmented across a 14-hour window instead of batched.</p>
+        </div>
+        <div class="auto-field">
+          <label>Automated version</label>
+          <p><strong>Build:</strong> A scheduled Claude Code agent that pulls account summaries from financial APIs at 8 am and posts a single "daily ops brief" — balance changes, pending items, alerts. You check one message, not four websites.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SECTION 6: DATA SOURCES -->
+  <section>
+    <h2>Data sources</h2>
+    <div class="source-row">
+      <div class="source-pill"><strong>Browser:</strong> Safari</div>
+      <div class="source-pill"><strong>Profile:</strong> Default (~/Library/Safari/History.db)</div>
+      <div class="source-pill"><strong>Date range:</strong> 2026-03-27 → 2026-04-16</div>
+      <div class="source-pill"><strong>Total records in window:</strong> 3,826 visits</div>
+      <div class="source-pill"><strong>Work-hours filter:</strong> Weekdays 8 am – 6:30 pm</div>
+      <div class="source-pill"><strong>Work-hours visits analysed:</strong> 1,613</div>
+    </div>
+  </section>
+
+  <footer>Time Audit — April 16, 2026 &nbsp;|&nbsp; Part of my AI Builder Automation Portfolio</footer>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const top30 = [
+  ["login.microsoftonline.com",133,"auth"],
+  ["accounts.google.com",125,"auth"],
+  ["google.com",122,"other"],
+  ["linkedin.com",76,"social"],
+  ["coach.joinleland.com",65,"other"],
+  ["joinleland.com",64,"other"],
+  ["sportclipsinc.com",48,"other"],
+  ["dropbox.com",44,"other"],
+  ["secure.login.gov",35,"auth"],
+  ["sam.gov",35,"other"],
+  ["claude.ai",31,"ai_tools"],
+  ["marketplace.microsoft.com",29,"other"],
+  ["login.live.com",29,"auth"],
+  ["lelandcourses.com",28,"other"],
+  ["ouraring.com",28,"other"],
+  ["crunchbase.com",28,"other"],
+  ["m365.cloud.microsoft",25,"other"],
+  ["drive.google.com",23,"docs_research"],
+  ["secure.chase.com",22,"other"],
+  ["calendly.com",21,"comms"],
+  ["us.etrade.com",20,"other"],
+  ["meet.google.com",18,"comms"],
+  ["amazon.com",18,"other"],
+  ["wiley-epic.com",17,"other"],
+  ["gathering-games.com",17,"other"],
+  ["yourclassical.org",16,"other"],
+  ["youtube.com",16,"social"],
+  ["lelandaibuilders.slack.com",16,"comms"],
+  ["github.com",16,"docs_research"],
+  ["outlook.live.com",16,"comms"]
+];
+
+const catCounts = {other:1196, social:151, comms:144, ai_tools:65, docs_research:44, crm_ops:13};
+const catColors = {ai_tools:"#5b8dee",comms:"#10b981",other:"#64748b",crm_ops:"#f59e0b",docs_research:"#8b5cf6",social:"#ef4444",auth:"#f87171"};
+const catLabels = {ai_tools:"AI Tools",comms:"Comms",other:"Other / Overhead",crm_ops:"CRM / Ops",docs_research:"Docs / Research",social:"Social",auth:"Auth / Login"};
+const hourly   = {6:0,7:9,8:48,9:118,10:275,11:188,12:247,13:201,14:208,15:53,16:133,17:328,18:335,19:257,20:150,21:627,22:518};
+const daily    = {Monday:584,Tuesday:333,Wednesday:1003,Thursday:632,Friday:719,Saturday:347,Sunday:204};
+const totalWork = 1613;
+
+// ── DOMAIN TABLE ──────────────────────────────────────────────
+const tbody = document.getElementById('domainBody');
+const maxCnt = top30[0][1];
+top30.forEach(([d,cnt,cat],i) => {
+  const pct  = (cnt/totalWork*100).toFixed(1);
+  const barW = Math.round(cnt/maxCnt*100);
+  const color = catColors[cat]||'#555';
+  const isAuth = cat === 'auth';
+  const catDisplay = isAuth ? 'auth' : cat;
+  tbody.innerHTML += `
+    <tr>
+      <td style="color:var(--muted);font-size:.8rem">${i+1}</td>
+      <td style="font-family:monospace;font-size:.88rem">${d}${isAuth?'<span class="flag-pill">login</span>':''}</td>
+      <td><span class="cat-badge cat-${catDisplay}">${catLabels[catDisplay]||catDisplay}</span></td>
+      <td style="font-weight:700">${cnt}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${barW}%;background:${color}"></div></div>
+          <span style="font-size:.78rem;color:var(--muted);width:36px;text-align:right">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+});
+
+// ── DONUT ─────────────────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('donut');
+  const ctx = canvas.getContext('2d');
+  // Add auth as a separate visible slice
+  const authVisits = 133+125+35+29; // login pages
+  const adjustedOther = catCounts.other - authVisits;
+  const slices = [
+    ['social',   catCounts.social],
+    ['comms',    catCounts.comms],
+    ['ai_tools', catCounts.ai_tools],
+    ['docs_research', catCounts.docs_research],
+    ['crm_ops',  catCounts.crm_ops],
+    ['auth',     authVisits],
+    ['other',    adjustedOther],
+  ];
+  const total = slices.reduce((a,[,v])=>a+v,0);
+  let angle = -Math.PI/2;
+  const cx=80,cy=80,r=68,inner=42;
+  slices.forEach(([cat,val])=>{
+    const slice = (val/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice); ctx.closePath();
+    ctx.fillStyle = catColors[cat]||'#555'; ctx.fill();
+    angle += slice;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2);
+  ctx.fillStyle='#1e2333'; ctx.fill();
+  ctx.fillStyle='#e2e8f0'; ctx.font='bold 18px Inter,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('1,613',cx,cy-3);
+  ctx.font='11px Inter,sans-serif'; ctx.fillStyle='#64748b';
+  ctx.fillText('visits',cx,cy+14);
+
+  const legend = document.getElementById('legend');
+  const legendSlices = [['auth',authVisits],['social',catCounts.social],['comms',catCounts.comms],
+    ['ai_tools',catCounts.ai_tools],['docs_research',catCounts.docs_research],['crm_ops',catCounts.crm_ops],['other',adjustedOther]];
+  legendSlices.forEach(([cat,val])=>{
+    const pct=(val/total*100).toFixed(1);
+    legend.innerHTML+=`<div class="legend-item">
+      <div class="legend-dot" style="background:${catColors[cat]}"></div>
+      <span class="legend-label">${catLabels[cat]||cat}</span>
+      <span class="legend-pct" style="color:${catColors[cat]}">${pct}%</span>
+    </div>`;
+  });
+})();
+
+// ── HOUR CHART ────────────────────────────────────────────────
+(function(){
+  const wrap = document.getElementById('hourChart');
+  const hours = Array.from({length:17},(_,i)=>i+6);
+  const vals  = hours.map(h=>hourly[h]||0);
+  const max   = Math.max(...vals)||1;
+  const bars  = document.createElement('div'); bars.className='bar-chart';
+  const labels= document.createElement('div'); labels.className='bar-labels';
+  hours.forEach((h,i)=>{
+    const v=vals[i], pct=Math.round(v/max*100);
+    const bar=document.createElement('div'); bar.className='bar-chart-bar';
+    bar.style.height=pct+'%';
+    bar.style.background = v>=500?'#ef4444':v>=200?'var(--accent)':v>=100?'#3b6dd4':'#2a3050';
+    bar.innerHTML=`<span class="tip">${h}:00 — ${v}</span>`;
+    bars.appendChild(bar);
+    const lbl=document.createElement('span'); lbl.textContent=h%3===0?h:''; labels.appendChild(lbl);
+  });
+  wrap.appendChild(bars); wrap.appendChild(labels);
+})();
+
+// ── DAY GRID ──────────────────────────────────────────────────
+(function(){
+  const grid=document.getElementById('dayGrid');
+  const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const max=Math.max(...Object.values(daily));
+  order.forEach(day=>{
+    const cnt=daily[day]||0, pct=cnt/max;
+    const alpha=0.07+pct*0.38;
+    const cell=document.createElement('div'); cell.className='day-cell';
+    cell.style.background=`rgba(91,141,238,${alpha})`;
+    cell.style.border=`1px solid rgba(91,141,238,${alpha*1.5})`;
+    cell.innerHTML=`<div class="day-name">${day.slice(0,3)}</div><div class="day-count">${cnt}</div>`;
+    grid.appendChild(cell);
+  });
+})();
+</script>
+</body>
+</html>

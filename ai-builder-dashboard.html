@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Builder Dashboard — Randy Daems</title>
+<style>
+  :root {
+    --bg: #f4f1eb;
+    --bg-card: #ffffff;
+    --bg-suggested: #edeae3;
+    --border: #e4dfd5;
+    --border-light: #ede9e1;
+    --rust: #b85c44;
+    --rust-light: rgba(184,92,68,.12);
+    --gold: #9a8455;
+    --gold-light: rgba(154,132,85,.14);
+    --forest: #263d2c;
+    --sage: #4a7c5e;
+    --sage-light: rgba(74,124,94,.12);
+    --blue: #4a6fa5;
+    --blue-light: rgba(74,111,165,.1);
+    --text: #1c1a17;
+    --text-muted: #6b6560;
+    --text-dim: #a09890;
+    --text-placeholder: #c4bdb5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 36px 40px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .portfolio-label { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .header-name { font-family: Georgia, serif; font-size: 28px; font-weight: 400; color: var(--text); line-height: 1; }
+  .header-subtitle { font-family: Georgia, serif; font-size: 22px; font-style: italic; color: var(--rust); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .goal-pill { display: inline-flex; align-items: center; gap: 7px; background: var(--forest); color: #d4e8d8; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 4px; }
+  .goal-dot { width: 6px; height: 6px; border-radius: 50%; background: #6fc98a; flex-shrink: 0; }
+  .back-link { font-size: 12px; color: var(--text-dim); text-decoration: none; border: 1px solid var(--border); padding: 6px 12px; border-radius: 4px; transition: color .15s; }
+  .back-link:hover { color: var(--rust); border-color: var(--rust); }
+  .reset-btn { font-size: 11px; color: var(--text-placeholder); background: none; border: 1px solid var(--border-light); padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+  .reset-btn:hover { color: var(--text-dim); }
+
+  /* ── LOADING ── */
+  .board-loading {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
+    padding: 60px 0; gap: 10px; color: var(--text-dim); font-size: 13px;
+  }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--border);
+    border-top-color: var(--rust); border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sync-error {
+    position: fixed; bottom: 20px; right: 20px; background: var(--rust);
+    color: #fff; font-size: 12px; padding: 8px 14px; border-radius: 6px;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 200;
+  }
+  .sync-error.visible { opacity: 1; }
+
+  /* ── BOARD ── */
+  .board-wrap { padding: 32px 40px 60px; overflow-x: auto; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 18px; align-items: start; min-width: 900px; }
+
+  /* ── COLUMNS ── */
+  .col { border-radius: 12px; padding: 16px; min-height: 320px; transition: background .15s; }
+  .col-suggested  { background: var(--bg-suggested); border: 1px dashed #ccc9c0; }
+  .col-to-build   { background: #faf8f4; border: 1px solid var(--border); }
+  .col-in-progress { background: #f7f5ff; border: 1px solid rgba(74,111,165,.2); }
+  .col-done       { background: #f3faf6; border: 1px solid rgba(74,124,94,.2); }
+  .col.drag-over  { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .col-title { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .col-suggested  .col-title { color: var(--text-placeholder); }
+  .col-to-build   .col-title { color: var(--text-dim); }
+  .col-in-progress .col-title { color: var(--blue); }
+  .col-done       .col-title { color: var(--sage); }
+  .col-count { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .col-suggested  .col-count { background: #e4e0d8; color: var(--text-placeholder); }
+  .col-to-build   .col-count { background: var(--border); color: var(--text-dim); }
+  .col-in-progress .col-count { background: var(--blue-light); color: var(--blue); }
+  .col-done       .col-count { background: var(--sage-light); color: var(--sage); }
+
+  .cards-container { min-height: 60px; display: flex; flex-direction: column; gap: 10px; }
+  .drop-indicator { height: 3px; border-radius: 2px; background: var(--gold); margin: -3px 0; display: none; }
+  .drop-indicator.visible { display: block; }
+
+  /* ── KANBAN CARD ── */
+  .kanban-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; cursor: grab; user-select: none;
+    transition: box-shadow .15s, opacity .15s, transform .1s;
+    position: relative;
+  }
+  .kanban-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); transform: translateY(-1px); }
+  .kanban-card.dragging { opacity: .45; cursor: grabbing; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  .col-suggested .kanban-card { opacity: .7; background: #f9f7f3; border-color: #ddd9cf; }
+  .col-done .kanban-card { opacity: .75; }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .priority-badge { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; }
+  .priority-high   { background: var(--rust-light); color: var(--rust); }
+  .priority-medium { background: var(--gold-light); color: var(--gold); }
+  .priority-low    { background: #f0ede8; color: var(--text-dim); }
+  .effort-tag { font-size: 9px; color: var(--text-placeholder); letter-spacing: .04em; }
+  .card-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; margin-bottom: 5px; }
+  .card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .col-suggested .card-name, .col-done .card-name { color: var(--text-muted); }
+
+  .card-done-check { position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%; background: var(--sage-light); display: none; align-items: center; justify-content: center; }
+  .col-done .card-done-check { display: flex; }
+  .card-done-check svg { width: 9px; height: 9px; }
+
+  .card-open-hint {
+    font-size: 10px; color: var(--text-placeholder); margin-top: 10px;
+    display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity .2s;
+  }
+  .kanban-card:hover .card-open-hint { opacity: 1; }
+
+  /* ── FOOTER ── */
+  .footer { padding: 20px 40px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-dim); letter-spacing: .04em; display: flex; align-items: center; justify-content: space-between; }
+  .footer a { color: var(--text-dim); text-decoration: none; }
+  .footer a:hover { color: var(--rust); }
+
+  /* ══════════════════════════════════════
+     MODAL
+  ══════════════════════════════════════ */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(28,26,23,.45);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 32px 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 720px;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: translateY(12px);
+    transition: transform .2s;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border-light);
+    position: sticky; top: 0; background: var(--bg-card); z-index: 1;
+    border-radius: 16px 16px 0 0;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  }
+  .modal-header-left {}
+  .modal-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .modal-title {
+    font-family: Georgia, serif; font-size: 22px; font-weight: 400;
+    color: var(--text); line-height: 1.25;
+  }
+  .modal-outcome {
+    font-family: Georgia, serif; font-size: 13px; font-style: italic;
+    color: var(--text-muted); margin-top: 8px; line-height: 1.6;
+  }
+  .modal-close {
+    background: none; border: 1px solid var(--border); color: var(--text-dim);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; flex-shrink: 0;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: color .15s, border-color .15s;
+  }
+  .modal-close:hover { color: var(--rust); border-color: var(--rust); }
+
+  .modal-body { padding: 28px 32px 32px; }
+
+  .scope-section { margin-bottom: 28px; }
+  .scope-section:last-child { margin-bottom: 0; }
+  .scope-label {
+    font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .scope-label::after { content: ''; flex: 1; height: 1px; background: var(--border-light); }
+
+  .scope-text { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+  .scope-text strong { color: var(--text); font-weight: 600; }
+
+  .spec-content {
+    font-size: 13px; color: var(--text-muted); line-height: 1.75;
+    white-space: pre-wrap; font-family: inherit;
+  }
+  .spec-empty {
+    font-size: 12px; color: var(--text-placeholder); font-style: italic;
+  }
+  .spec-header-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .spec-header-row .scope-label { margin-bottom: 0; flex: 1; }
+  .spec-notion-link {
+    font-size: 10px; font-weight: 600; letter-spacing: .06em;
+    color: var(--blue); text-decoration: none; opacity: 0.65;
+    border: 1px solid rgba(74,111,165,.25); padding: 3px 9px; border-radius: 20px;
+    transition: opacity .15s;
+  }
+  .spec-notion-link:hover { opacity: 1; }
+
+  .scope-steps { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .scope-steps li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 13px; color: var(--text-muted); line-height: 1.6;
+  }
+  .step-num {
+    font-family: Georgia, serif; font-size: 12px; color: var(--rust);
+    background: var(--rust-light); width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-text strong { color: var(--text); font-weight: 600; }
+
+  .tools-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-tag {
+    font-size: 11px; font-weight: 500; padding: 4px 12px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 20px; color: var(--text-muted);
+  }
+
+  .success-list { display: flex; flex-direction: column; gap: 7px; }
+  .success-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--text-muted); line-height: 1.5;
+  }
+  .success-check {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--sage-light);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+  .success-check svg { width: 8px; height: 8px; }
+
+  .scope-meta-row {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    padding: 16px 20px; background: var(--bg); border-radius: 10px;
+    border: 1px solid var(--border-light);
+  }
+  .scope-meta-item {}
+  .scope-meta-label { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 3px; }
+  .scope-meta-val { font-size: 13px; font-weight: 600; color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div>
+    <div class="portfolio-label">AI Builder Automation Portfolio — Sprint 1</div>
+    <div class="header-name">Randy Daems</div>
+    <div class="header-subtitle">Automation Dashboard</div>
+  </div>
+  <div class="header-right">
+    <div class="goal-pill"><div class="goal-dot"></div>Goal: Bootcamp → Innovacean + TrainAI app</div>
+    <a class="back-link" href="ai-builder-plan.html">← Full Plan</a>
+    <button class="reset-btn" onclick="resetBoard()">Reload from Notion</button>
+  </div>
+</div>
+
+<!-- ══ KANBAN BOARD ══ -->
+<div class="board-wrap">
+  <div class="board" id="board">
+
+    <div class="col col-suggested" data-col="suggested"
+         ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+      <div class="col-header">
+        <span class="col-title">Suggested</span>
+        <span class="col-count" id="count-suggested">0</span>
+      </div>
+      <div class="cards-container" id="cards-suggested"></div>
+    </div>
+
+    <div class="col col-to-build" data-col="to-build"
+         ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+      <div class="col-header">
+        <span class="col-title">To Build</span>
+        <span class="col-count" id="count-to-build">0</span>
+      </div>
+      <div class="cards-container" id="cards-to-build"></div>
+    </div>
+
+    <div class="col col-in-progress" data-col="in-progress"
+         ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+      <div class="col-header">
+        <span class="col-title">In Progress</span>
+        <span class="col-count" id="count-in-progress">0</span>
+      </div>
+      <div class="cards-container" id="cards-in-progress"></div>
+    </div>
+
+    <div class="col col-done" data-col="done"
+         ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+      <div class="col-header">
+        <span class="col-title">Done</span>
+        <span class="col-count" id="count-done">0</span>
+      </div>
+      <div class="cards-container" id="cards-done"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <span>AI Builder Automation Portfolio — May 5, 2026 &nbsp;·&nbsp;
+    <a href="time-audit.html">Time Audit</a> &nbsp;·&nbsp;
+    <a href="ai-builder-plan.html">Full Plan</a>
+  </span>
+  <span style="color:var(--text-placeholder);font-size:11px">Drag to move · Click to open scope</span>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-meta" id="modal-meta"></div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-outcome" id="modal-outcome"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="sync-error" id="sync-error">Failed to sync — check Notion connection</div>
+
+<script>
+/* ══════════════════════════════════════
+   CARD DATA
+══════════════════════════════════════ */
+const CARDS = {
+  'morning-digest': {
+    notionId: '3599b826-9710-8134-981e-c44630de769a',
+    spec: '',
+    name: 'Morning Priority Digest',
+    desc: 'Daily !triage scans all inboxes at 8:30 AM — already live',
+    priority: 'High',
+    effort: 'Done',
+    outcome: 'Every morning I see exactly what needs attention — nothing buried, nothing missed.',
+    scope: {
+      status: 'Active',
+      effort: 'Already built',
+      hrs: 'Already reclaiming ~1.5h/wk',
+      problem: 'Outlook was sitting at 91 sessions/day of manual inbox triage. Leland "you missed" emails, unread Pattern threads, platform admin — all landing in the same inbox with no priority order. The day started reactive, not intentional.',
+      solution: 'The <strong>!triage</strong> scheduled task runs every morning at 8:30 AM. It scans all connected inboxes (Gmail, Outlook), ranks by urgency, and outputs a clean prioritized report. Run manually anytime with <code style="font-size:12px;background:#f4f1eb;padding:2px 6px;border-radius:3px">!triage</code>.',
+      tools: ['Claude Scheduled Tasks', 'Gmail MCP', 'Outlook'],
+      steps: [
+        { title: 'Scheduled task created', body: 'Connected to Gmail via MCP. Runs daily at 8:30 AM.' },
+        { title: 'Priority ranking prompt', body: 'Ranks by: job search actions → coaching sessions → platform admin → FYI.' },
+        { title: 'Manual trigger available', body: '!triage runs on demand in any Claude session.' },
+        { title: 'Enhancement opportunity', body: 'Add Calendar + Leland session reminders to the digest for fuller morning context.' }
+      ],
+      success: [
+        'Inbox opens with a ranked list, not a wall of unread',
+        'Platform admin and expired subscriptions surface before they become problems',
+        'Day starts with intent, not firefighting'
+      ]
+    }
+  },
+
+  'innovacean-agent': {
+    notionId: '3599b826-9710-813c-bc13-c688622028a3',
+    spec: '',
+    name: 'Innovacean Website Launch Agent',
+    desc: 'Keeps Innovacean.com current without manual updates',
+    priority: 'High',
+    effort: 'Big Build',
+    outcome: 'Innovacean.com is live, professional, and generating inbound — without hand-managing every update.',
+    scope: {
+      status: 'Not started',
+      effort: 'Big Build · Multi-session',
+      hrs: '~3 hrs/week reclaimed',
+      problem: 'The Innovacean site has 32+ Vercel preview visits and 46 Web3Forms interactions — real work happening, but entirely in stolen browser sessions with no calendar protection. DreamHost was removed. The build is real but the production pipeline isn\'t.',
+      solution: 'An agent pipeline that handles the production work: refreshing copy from your current positioning, generating case studies from coaching email threads, updating content weekly, and routing contact form submissions into a tracking system. You set strategy; agent handles execution.',
+      tools: ['Claude API', 'Vercel', 'GitHub', 'Web3Forms', 'n8n or Zapier', 'Notion (optional CRM)'],
+      steps: [
+        { title: 'Audit current site', body: 'Review what\'s live on innovacean-site.vercel.app. Map every page, section, and form that needs agent-managed content.' },
+        { title: 'Build copy refresh workflow', body: 'Prompt Claude with your current positioning to rewrite/update hero, about, and services sections on a trigger or schedule.' },
+        { title: 'Case study generator', body: 'Agent searches Gmail for coaching win signals (client got offer, promotion, interview). Drafts a case study in your voice for review.' },
+        { title: 'Contact form → CRM pipeline', body: 'Web3Forms submissions trigger n8n → Notion row with lead source, date, message. No manual logging.' },
+        { title: 'Connect custom domain', body: 'Point innovacean.com DNS to Vercel. Cancel DreamHost. Site is live at the real URL.' },
+        { title: 'Weekly content refresh', body: 'Scheduled task: pull latest LinkedIn posts + coaching wins → update site copy. Keeps the site current without manual edits.' }
+      ],
+      success: [
+        'innovacean.com resolves and looks professional — no Vercel preview URLs',
+        'Contact form leads appear in Notion automatically',
+        'Copy stays current without manual editing sessions',
+        'DreamHost cancelled — monthly cost eliminated'
+      ]
+    }
+  },
+
+  'coaching-coord': {
+    notionId: '3599b826-9710-81af-9043-ce880b002b6a',
+    spec: '',
+    name: 'Leland Coaching Coordination',
+    desc: 'Auto-confirms sessions, sends reminders, handles rescheduling',
+    priority: 'High',
+    effort: 'Quick Win',
+    outcome: 'Session logistics run without me — clients get the right link, the right time, the right reminder, automatically.',
+    scope: {
+      status: 'Not started',
+      effort: 'Quick Win · Under 2 hours',
+      hrs: '~1.5 hrs/week reclaimed',
+      problem: 'Tanya alone generated 8+ email threads and multiple iMessage sessions: wrong Zoom links sent, rescheduling rounds, payment confusion, session time changes. Messages app at 66 sessions/day. Every new Leland client multiplies this overhead linearly — the practice can\'t scale on manual coordination.',
+      solution: 'An automation layer on top of Leland bookings: auto-confirmation emails with the correct Zoom link, calendar attachments, 24hr and 1hr reminders, a rescheduling reply flow that offers 3 open slots, and payment confirmation logging. You only see exceptions.',
+      tools: ['Zapier or n8n', 'Gmail', 'Zoom API', 'Google Calendar', 'Leland (webhook or email trigger)'],
+      steps: [
+        { title: 'Map current touchpoints', body: 'List every email/message currently sent manually per client: confirmation, Zoom link, reminder, reschedule, payment. This becomes the automation checklist.' },
+        { title: 'Build confirmation trigger', body: 'Leland booking confirmation email → n8n webhook → send client a clean confirmation with correct Zoom link + .ics calendar attachment.' },
+        { title: 'Reminder cadence', body: 'n8n schedule: 24 hrs before session → reminder email. 1 hr before → final reminder with Zoom link. Both pull from the booking data.' },
+        { title: 'Rescheduling reply flow', body: 'If client replies "reschedule", Gmail filter flags it → Claude drafts a reply with your next 3 available slots → you one-click approve and send.' },
+        { title: 'Test with next Tanya session', body: 'Run the full automation on the next booking. Verify Zoom link is correct, timing is right, client experience is clean.' }
+      ],
+      success: [
+        'Zero wrong Zoom links sent',
+        'Zero scheduling back-and-forth emails per session',
+        'New Leland client onboards at zero marginal coordination overhead',
+        'Practice scales from 3 to 8 clients without adding admin time'
+      ]
+    }
+  },
+
+  'client-brief': {
+    notionId: '3599b826-9710-81fb-be36-d16c5e55f89e',
+    spec: '',
+    name: 'Pre-Session Client Brief',
+    desc: 'Generates a 1-page client context brief 30 min before each session',
+    priority: 'Medium',
+    effort: 'Medium Lift',
+    outcome: 'I walk into every coaching session already knowing where my client is, what was said last time, and what they need today.',
+    scope: {
+      status: 'Not started',
+      effort: 'Medium Lift · Half-day',
+      hrs: '~1 hr/week reclaimed',
+      problem: 'Before each session with Tanya (8+ email threads), Shawn (complex VA situation + AI guidance), and Bennett (new), context has to be manually recalled from scattered sources. Granola is installed but not systematized — notes live in the app, not in a usable format before sessions.',
+      solution: 'A pre-session agent that pulls all client-related emails, prior Granola session notes, and Leland history 30 minutes before each scheduled session. Claude synthesizes them into a 1-page brief: stated goals, what was covered last time, open items, and suggested talking points. Delivered to your inbox or as a Claude task.',
+      tools: ['Claude', 'Gmail MCP', 'Granola (export or API)', 'Google Calendar MCP', 'Claude Scheduled Tasks'],
+      steps: [
+        { title: 'Map client identifiers', body: 'For each client (Tanya, Shawn, Bennett), define their email address, Leland handle, and any name variations used in email subjects. This powers the search queries.' },
+        { title: 'Build email search prompt', body: 'Gmail search: from:[client email] OR subject:[client name], last 90 days. Claude extracts: key topics, commitments made, open questions, emotional tone.' },
+        { title: 'Pull Granola notes', body: 'Export or API-pull prior session notes for that client. Claude identifies: what was worked on, what was unresolved, breakthroughs mentioned.' },
+        { title: 'Generate brief template', body: 'Claude outputs: (1) Client snapshot, (2) Last session summary, (3) Open items, (4) Today\'s suggested agenda. Max 1 page. Formatted for quick scan.' },
+        { title: 'Trigger 30 min before', body: 'Scheduled task: pull Calendar events tagged as coaching → 30 min before each → run brief generation → deliver to inbox.' }
+      ],
+      success: [
+        'Walk into every session with full context — no pre-session scramble',
+        'Granola notes become an asset, not a graveyard',
+        'Clients notice the continuity — session quality improves',
+        'Prep time drops from 10–15 min to zero'
+      ]
+    }
+  },
+
+  'inbox-unsub': {
+    notionId: '3599b826-9710-811c-b06c-ef5ad511843a',
+    spec: '',
+    name: 'Background Inbox Unsubscribe',
+    desc: 'Silently auto-unsubscribes from newsletters, cleans inbox weekly',
+    priority: 'Medium',
+    effort: 'Quick Win',
+    outcome: 'My inbox cleans itself — platform noise drops continuously, without a manual purge session.',
+    scope: {
+      status: 'Not started',
+      effort: 'Quick Win · Under 2 hours',
+      hrs: '~1 hr/week reclaimed',
+      problem: 'Leland "you missed" alerts, platform digests, Zoom card expiry, Slack Pro ended, Webflow invite — all landing in the same inbox. The noise competes with signal. A manual unsubscribe session was done on Apr 4 (20+ unsubscribes in one batch), but the inbox will fill again in two weeks. It always does.',
+      solution: 'A background agent that watches Gmail for newsletter patterns — HubSpot, ConvertKit, Substack, Mailchimp, and other marketing senders. Auto-unsubscribes on detection and archives the email. Delivers a weekly summary: "Unsubscribed from N lists this week." Runs silently with no intervention required.',
+      tools: ['n8n or Zapier', 'Gmail API', 'Claude (for pattern classification)'],
+      steps: [
+        { title: 'Build sender classification', body: 'n8n watches incoming Gmail. For each email: check for List-Unsubscribe header, marketing sender patterns, or newsletter keywords in subject. Flag as newsletter if matched.' },
+        { title: 'Auto-unsubscribe', body: 'If flagged: follow the List-Unsubscribe link (one-click method). Archive the email. Log the sender in a running list.' },
+        { title: 'Handle edge cases', body: 'Whitelist senders you want to keep (Leland coaching requests, Pattern emails, key contacts). Claude classifies borderline cases before acting.' },
+        { title: 'Weekly summary', body: 'Every Monday: email or Claude task — "Unsubscribed from N senders this week. Total cleaned: X." Tracks progress over time.' }
+      ],
+      success: [
+        'Inbox noise measurably decreases week over week',
+        '!triage digest becomes cleaner and more signal-rich',
+        'No more manual purge sessions',
+        'Job search and coaching emails surface without competition from newsletters'
+      ]
+    }
+  },
+
+  'linkedin-agent': {
+    notionId: '3599b826-9710-8186-aff6-dd5348985ea3',
+    spec: '',
+    name: 'LinkedIn Content Agent',
+    desc: 'Turns coaching wins and build updates into LinkedIn posts',
+    priority: 'Low',
+    effort: 'Medium Lift',
+    outcome: 'My coaching brand and builder identity grow on LinkedIn automatically — every win becomes a post while I\'m doing other things.',
+    scope: {
+      status: 'On hold — Pattern decision pending',
+      effort: 'Medium Lift · Half-day',
+      hrs: '~2 hrs/week reclaimed',
+      problem: '85 LinkedIn Safari visits per audit period = heavy consumption, zero content creation. Tanya moving to round 3 interviews is a compelling story. The AI builder journey, Innovacean launch, bootcamp capstone — all LinkedIn-worthy moments that aren\'t being documented or shared. The coaching brand grows purely through Leland\'s algorithm, not any owned channel.',
+      solution: 'A content agent that monitors for win signals (coaching outcomes, build milestones) and drafts LinkedIn posts in your voice. Three modes: win posts (triggered by client outcomes), build updates (weekly snapshot of what you\'re building), and thought leadership (one insight from the week\'s coaching). You review + post in 2 minutes.',
+      tools: ['Claude', 'Gmail MCP (win detection)', 'LinkedIn API or Buffer', 'Notion (post queue)'],
+      steps: [
+        { title: 'Define your voice', body: 'Feed Claude 5–10 examples of how you write. Build a voice profile prompt that captures your tone: direct, strategic, not salesy.' },
+        { title: 'Build win detection', body: 'Gmail filter: emails from Tanya/Shawn/Bennett containing "offer", "interview", "promotion", "accepted". Triggers post draft.' },
+        { title: 'Weekly build update', body: 'Every Friday: Claude pulls what you worked on this week (Calendar + browser summary) → drafts a "what I\'m building" LinkedIn post.' },
+        { title: 'Review queue', body: 'All drafts go to a Notion queue or Claude task. You review, edit lightly, approve. Post in 2 minutes.' },
+        { title: 'Launch when chapter is clear', body: 'Hold until Pattern decision resolves. Story you\'re telling depends on whether you\'re VP of International at Pattern or full-time builder.' }
+      ],
+      success: [
+        '1+ LinkedIn post per week without manual writing effort',
+        'Coaching wins documented publicly — builds social proof',
+        'Builder identity visible to the right audience before you need it',
+        'Inbound coaching requests via LinkedIn (not just Leland)'
+      ]
+    }
+  },
+
+  'job-pipeline': {
+    notionId: '3599b826-9710-81a9-a4d4-ccf5c1ff08a2',
+    spec: '',
+    name: 'Job Search Pipeline Agent',
+    desc: 'Tracks recruiter threads and drafts follow-ups automatically',
+    priority: 'Low',
+    effort: 'Medium Lift',
+    outcome: 'My recruiter pipeline stays warm automatically — I always know exactly where every thread stands.',
+    scope: {
+      status: 'On hold — Pattern decision in ~3 days',
+      effort: 'Medium Lift · Half-day',
+      hrs: '~2 hrs/week reclaimed',
+      problem: 'March 10: 15+ recruiter emails sent manually in one morning (~2 hours). Near-identical templates to Russell Reynolds, Korn Ferry, Spencer Stuart, Heidrick &amp; Struggles, Egon Zehnder, TrueSearch. No follow-up cadence built. No pipeline view. If Pattern declines, the last proactive outreach was 8 weeks ago — a cold restart.',
+      solution: 'A Gmail-watching agent that tracks all open recruiter threads, flags ones that have gone quiet past 10 days, and drafts personalized warm follow-ups for review. A live pipeline tracker (Notion or Airtable) shows every thread: firm, contact, last date, status. New outreach personalizes at scale from your credential template.',
+      tools: ['Claude', 'Gmail MCP', 'Notion or Airtable', 'n8n (scheduling)'],
+      steps: [
+        { title: 'Build recruiter thread index', body: 'Gmail search for all executive search firm contacts. Claude extracts: firm, contact name, last message date, thread status. Logs to Notion table.' },
+        { title: 'Stale thread detection', body: 'n8n daily check: any recruiter thread with no reply in 10+ days → flag for follow-up. Claude drafts a warm, context-aware follow-up referencing the original conversation.' },
+        { title: 'Outreach template system', body: 'Build a credential template with variable slots: firm name, contact name, relevant portfolio company, specific role. Claude personalizes each send.' },
+        { title: 'Pipeline dashboard', body: 'Notion view: all recruiter contacts, last contact date, status (Active / Awaiting Reply / Cold / Closed). Updated automatically from Gmail data.' },
+        { title: 'Activate if Pattern declines', body: 'If Pattern offer doesn\'t come through, activate this workflow immediately. Day 1 has a running system — not a standing start.' }
+      ],
+      success: [
+        'Every open recruiter thread has a follow-up scheduled',
+        'No thread goes cold past 10 days without a drafted reply',
+        'Pipeline visible in one place — no inbox archaeology',
+        'If restarting search: operational from day 1, not day 8'
+      ]
+    }
+  }
+};
+
+const DEFAULT_STATE = {
+  'suggested':    ['linkedin-agent', 'job-pipeline'],
+  'to-build':     ['innovacean-agent', 'coaching-coord', 'client-brief', 'inbox-unsub'],
+  'in-progress':  [],
+  'done':         ['morning-digest']
+};
+
+/* notionId (with dashes) → local card key */
+const NOTION_ID_TO_CARD = Object.fromEntries(
+  Object.entries(CARDS).filter(([, d]) => d.notionId).map(([k, d]) => [d.notionId, k])
+);
+
+/* ── DRAG STATE ── */
+let dragging = null;
+let clickStartTime = 0;
+let clickStartPos = { x: 0, y: 0 };
+
+/* ── CREATE CARD ── */
+function createCard(id) {
+  const d = CARDS[id];
+  if (!d) return null;
+  const el = document.createElement('div');
+  el.className = 'kanban-card';
+  el.draggable = true;
+  el.dataset.cardId = id;
+  el.innerHTML = `
+    <div class="card-done-check">
+      <svg viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#4a7c5e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-top">
+      <span class="priority-badge priority-${d.priority.toLowerCase()}">${d.priority}</span>
+      <span class="effort-tag">${d.effort}</span>
+    </div>
+    <div class="card-name">${d.name}</div>
+    <div class="card-desc">${d.desc}</div>
+    <div class="card-open-hint">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" rx="1.5" stroke="#c4bdb5" stroke-width="1.2"/><path d="M3.5 5h3M5 3.5v3" stroke="#c4bdb5" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Click to open scope
+    </div>
+  `;
+  el.addEventListener('mousedown', e => { clickStartTime = Date.now(); clickStartPos = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('click', e => {
+    const moved = Math.abs(e.clientX - clickStartPos.x) + Math.abs(e.clientY - clickStartPos.y) > 4;
+    if (!moved && Date.now() - clickStartTime < 400) openModal(id);
+  });
+  el.addEventListener('dragstart', onDragStart);
+  el.addEventListener('dragend', onDragEnd);
+  return el;
+}
+
+/* ── DRAG ── */
+function onDragStart(e) {
+  dragging = e.currentTarget;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dragging.dataset.cardId);
+  setTimeout(() => dragging && dragging.classList.add('dragging'), 0);
+}
+function onDragEnd() {
+  if (dragging) dragging.classList.remove('dragging');
+  dragging = null;
+  document.querySelectorAll('.col').forEach(c => c.classList.remove('drag-over'));
+  document.querySelectorAll('.drop-indicator').forEach(i => i.remove());
+}
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const col = e.currentTarget;
+  col.classList.add('drag-over');
+  const container = col.querySelector('.cards-container');
+  container.querySelectorAll('.drop-indicator').forEach(i => i.remove());
+  const afterEl = getCardAfterCursor(container, e.clientY);
+  const ind = document.createElement('div');
+  ind.className = 'drop-indicator visible';
+  afterEl ? container.insertBefore(ind, afterEl) : container.appendChild(ind);
+}
+function handleDragLeave(e) {
+  const col = e.currentTarget;
+  if (!col.contains(e.relatedTarget)) {
+    col.classList.remove('drag-over');
+    col.querySelectorAll('.drop-indicator').forEach(i => i.remove());
+  }
+}
+function handleDrop(e) {
+  e.preventDefault();
+  const col = e.currentTarget;
+  col.classList.remove('drag-over');
+  const container = col.querySelector('.cards-container');
+  container.querySelectorAll('.drop-indicator').forEach(i => i.remove());
+  if (!dragging) return;
+  const afterEl = getCardAfterCursor(container, e.clientY);
+  afterEl ? container.insertBefore(dragging, afterEl) : container.appendChild(dragging);
+  updateCounts();
+  patchCardStatus(dragging.dataset.cardId, col.dataset.col);
+}
+function getCardAfterCursor(container, y) {
+  const cards = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+  return cards.reduce((closest, card) => {
+    const box = card.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    return (offset < 0 && offset > closest.offset) ? { offset, element: card } : closest;
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+/* ── NOTION SYNC ── */
+async function patchCardStatus(cardId, col) {
+  const notionId = CARDS[cardId]?.notionId;
+  if (!notionId) return;
+  try {
+    const res = await fetch('/api/roadmap', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: notionId, col }),
+    });
+    if (!res.ok) throw new Error(res.statusText);
+  } catch {
+    const el = document.getElementById('sync-error');
+    el.classList.add('visible');
+    setTimeout(() => el.classList.remove('visible'), 4000);
+  }
+}
+
+async function fetchState() {
+  try {
+    const res = await fetch('/api/roadmap');
+    if (!res.ok) throw new Error();
+    const rows = await res.json();
+    const state = { 'suggested': [], 'to-build': [], 'in-progress': [], 'done': [] };
+    rows.forEach(row => {
+      const cardId = NOTION_ID_TO_CARD[row.id];
+      if (cardId && state[row.col] !== undefined) state[row.col].push(cardId);
+    });
+    return state;
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+async function resetBoard() {
+  renderBoard({ 'suggested': [], 'to-build': [], 'in-progress': [], 'done': [] });
+  document.getElementById('cards-to-build').innerHTML =
+    '<div class="board-loading"><div class="spinner"></div>Loading from Notion…</div>';
+  renderBoard(await fetchState());
+}
+
+/* ── RENDER ── */
+function renderBoard(state) {
+  document.querySelectorAll('.cards-container').forEach(c => c.innerHTML = '');
+  Object.entries(state).forEach(([colId, ids]) => {
+    const container = document.getElementById('cards-' + colId);
+    if (!container) return;
+    ids.forEach(id => { const card = createCard(id); if (card) container.appendChild(card); });
+  });
+  updateCounts();
+}
+function updateCounts() {
+  ['suggested','to-build','in-progress','done'].forEach(colId => {
+    const c = document.getElementById('count-' + colId);
+    const n = document.getElementById('cards-' + colId);
+    if (c && n) c.textContent = n.querySelectorAll('.kanban-card').length;
+  });
+}
+
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+function openModal(id) {
+  const d = CARDS[id];
+  if (!d || !d.scope) return;
+  const s = d.scope;
+
+  // Meta row
+  document.getElementById('modal-meta').innerHTML = `
+    <span class="priority-badge priority-${d.priority.toLowerCase()}" style="margin-right:4px">${d.priority}</span>
+    <span class="effort-tag" style="font-size:11px;color:var(--text-dim)">${d.effort}</span>
+  `;
+
+  document.getElementById('modal-title').textContent = d.name;
+  document.getElementById('modal-outcome').textContent = d.outcome;
+
+  // Body
+  const notionPageUrl = `https://www.notion.so/${d.notionId ? d.notionId.replace(/-/g,'') : ''}`;
+
+  document.getElementById('modal-body').innerHTML = `
+
+    <div class="scope-section">
+      <div class="spec-header-row">
+        <div class="scope-label" style="margin-bottom:0">Project Spec</div>
+        ${d.notionId ? `<a class="spec-notion-link" href="${notionPageUrl}" target="_blank" rel="noopener">Edit in Notion ↗</a>` : ''}
+      </div>
+      ${d.spec
+        ? `<div class="spec-content">${d.spec.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+        : `<div class="spec-empty">No spec yet — open this card in Notion and fill in the Project Spec field, then ask Claude to sync it to your dashboard.</div>`
+      }
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-meta-row">
+        <div class="scope-meta-item">
+          <div class="scope-meta-label">Status</div>
+          <div class="scope-meta-val">${s.status}</div>
+        </div>
+        <div class="scope-meta-item">
+          <div class="scope-meta-label">Effort</div>
+          <div class="scope-meta-val">${s.effort}</div>
+        </div>
+        <div class="scope-meta-item">
+          <div class="scope-meta-label">Impact</div>
+          <div class="scope-meta-val">${s.hrs}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-label">Problem</div>
+      <div class="scope-text">${s.problem}</div>
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-label">Solution</div>
+      <div class="scope-text">${s.solution}</div>
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-label">Tools &amp; Integrations</div>
+      <div class="tools-grid">
+        ${s.tools.map(t => `<span class="tool-tag">${t}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-label">Build Steps</div>
+      <ul class="scope-steps">
+        ${s.steps.map((step, i) => `
+          <li>
+            <div class="step-num">${i + 1}</div>
+            <div class="step-text"><strong>${step.title}</strong> — ${step.body}</div>
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+
+    <div class="scope-section">
+      <div class="scope-label">Success Looks Like</div>
+      <div class="success-list">
+        ${s.success.map(item => `
+          <div class="success-item">
+            <div class="success-check">
+              <svg viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#4a7c5e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span>${item}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── INIT ── */
+(async () => {
+  // Show spinner in first column while loading
+  document.getElementById('cards-to-build').innerHTML =
+    '<div class="board-loading"><div class="spinner"></div>Loading from Notion…</div>';
+  renderBoard(await fetchState());
+})();
+</script>
+
+<!-- ══ BUILD PLANS ══ -->
+<div class="board-wrap" style="padding-top:0">
+  <div style="padding: 0 0 16px 0; display:flex; align-items:center; gap:10px;">
+    <span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)">Build Plans</span>
+    <span style="flex:1;height:1px;background:var(--border)"></span>
+  </div>
+  <div class="board" style="grid-template-columns: repeat(3, minmax(240px,1fr))">
+
+    <!-- Leland Message Triage -->
+    <div class="col col-to-build" style="min-height:auto">
+      <div class="col-header">
+        <span class="col-title" style="color:var(--rust)">Leland Message Triage</span>
+        <span class="col-count" style="background:var(--rust-light);color:var(--rust)">3 sub-builds</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.6">
+        Gmail-triggered browser automation: detects Leland notification → opens inbox → reads thread + client context → drafts reply in Randy's voice → one-click approve &amp; send.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+
+        <div class="kanban-card" style="cursor:default">
+          <div class="card-top">
+            <span class="priority-badge priority-high">Sub-build 1</span>
+            <span class="effort-tag">~2h</span>
+          </div>
+          <div class="card-name">Gmail watcher + inbox navigator</div>
+          <div class="card-desc">Detects notification email, extracts sender name, navigates to coach.joinleland.com/inbox, opens correct thread, returns full message + client context as structured text.</div>
+          <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
+            <div style="font-size:11px;color:var(--text-muted)">Given any notification email, reliably opens the correct thread and outputs message + context. Test: Aga J. &amp; Nuria E. notifications.</div>
+          </div>
+        </div>
+
+        <div class="kanban-card" style="cursor:default">
+          <div class="card-top">
+            <span class="priority-badge priority-medium">Sub-build 2</span>
+            <span class="effort-tag">~2–3h</span>
+          </div>
+          <div class="card-name">Context-aware response drafter</div>
+          <div class="card-desc">Identifies message type (new lead / active client / appointment), drafts reply in Randy's voice using sent messages as style anchors. Surfaces draft for review.</div>
+          <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
+            <div style="font-size:11px;color:var(--text-muted)">Draft produced in &lt;30s. Sendable as-is at least 6/10 times without edits.</div>
+          </div>
+        </div>
+
+        <div class="kanban-card" style="cursor:default">
+          <div class="card-top">
+            <span class="priority-badge priority-low">Sub-build 3</span>
+            <span class="effort-tag">~1–2h</span>
+          </div>
+          <div class="card-name">Review + send loop</div>
+          <div class="card-desc">Randy reviews draft, edits inline, clicks Approve. Script types message into Leland reply box and sends. Marks Gmail notification read. Logs to Notion tracking table.</div>
+          <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
+            <div style="font-size:11px;color:var(--text-muted)">Full loop end-to-end: notification in → response sent on Leland → Gmail read → log written. Zero manual steps.</div>
+          </div>
+        </div>
+
+      </div>
+      <div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border-light)">
+        <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Out of v1</div>
+        <div style="font-size:11px;color:var(--text-muted);line-height:1.7">
+          · Appointment accept/reject (calendar check — v2)<br>
+          · Pricing &amp; package negotiation threads<br>
+          · Leland Opportunities (new inbound leads)<br>
+          · Auto-send without review
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

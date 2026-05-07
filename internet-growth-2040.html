@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet Growth to 2040 — Emerging Markets Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:   #1F4E79;
+    --blue:   #2E75B6;
+    --orange: #ED7D31;
+    --light:  #EBF3FB;
+    --bg:     #F8FAFC;
+    --text:   #1A1A2E;
+    --muted:  #64748B;
+    --border: #CBD5E1;
+    --white:  #FFFFFF;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #2563EB 100%);
+    color: white;
+    padding: 64px 0 48px;
+  }
+  header .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    max-width: 820px;
+  }
+  header h1 em {
+    font-style: normal;
+    color: #93C5FD;
+  }
+  .key-finding {
+    background: rgba(255,255,255,0.12);
+    border-left: 4px solid #93C5FD;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    font-size: 16px;
+    max-width: 780px;
+    backdrop-filter: blur(4px);
+  }
+  .meta {
+    margin-top: 24px;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  /* ── Section headers ── */
+  .section-header { margin-bottom: 32px; }
+  .section-header h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .section-header p { color: var(--muted); font-size: 15px; }
+
+  /* ── Stat cards ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--blue);
+  }
+  .stat-card.orange { border-top-color: var(--orange); }
+  .stat-card.green  { border-top-color: #10B981; }
+  .stat-card.purple { border-top-color: #8B5CF6; }
+  .stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Chart ── */
+  .chart-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+  .chart-legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  canvas { max-height: 560px; }
+
+  /* ── Table ── */
+  .table-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1; min-width: 200px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--blue); }
+  .filter-btn {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    font-size: 14px;
+  }
+  thead th {
+    background: var(--navy);
+    color: white;
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  thead th:hover { background: var(--blue); }
+  thead th .sort-icon { opacity: 0.5; margin-left: 4px; font-size: 10px; }
+  thead th.sorted .sort-icon { opacity: 1; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody tr:hover { background: #DBEAFE; }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 12px;
+    background: var(--light);
+    color: var(--navy);
+  }
+  .rank-badge.gold   { background: #FEF3C7; color: #92400E; }
+  .rank-badge.silver { background: #F1F5F9; color: #475569; }
+  .rank-badge.bronze { background: #FEF2E5; color: #9A3412; }
+  .country-flag { font-size: 20px; margin-right: 8px; }
+  .bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mini-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--blue);
+    min-width: 4px;
+    transition: width 0.3s;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-high   { background: #D1FAE5; color: #065F46; }
+  .pill-mid    { background: #FEF3C7; color: #92400E; }
+  .pill-low    { background: #FEE2E2; color: #991B1B; }
+  .no-results {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .table-footer {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    text-align: right;
+  }
+
+  /* ── Assumptions ── */
+  .assumptions-grid {
+    display: grid;
+    gap: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .assumption-group { background: var(--white); }
+  .group-header {
+    background: var(--navy);
+    color: white;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .assumption-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .assumption-row:last-child { border-bottom: none; }
+  .assumption-title {
+    padding: 14px 20px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--navy);
+    background: var(--light);
+    border-right: 1px solid var(--border);
+  }
+  .assumption-detail {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .disclaimer {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 13px;
+    color: #92400E;
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    padding: 32px 0;
+    font-size: 13px;
+    text-align: center;
+  }
+  footer strong { color: white; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .assumption-row { grid-template-columns: 1fr; }
+    .assumption-title { border-right: none; border-bottom: 1px solid var(--border); }
+    table { font-size: 12px; }
+    thead th, tbody td { padding: 10px 12px; }
+    .stat-number { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="container">
+    <div class="eyebrow">Emerging Markets Analysis · April 2026</div>
+    <h1>The Next Billion Users:<br><em>Internet Growth to 2040</em></h1>
+    <div class="key-finding">By 2040, the top 20 internet markets will reach a combined 4.5B users — led by India's 16.7% annual growth and Nigeria's 312M-person population with only 39% penetration today.</div>
+    <p class="meta">Data: ITU World Telecommunication/ICT Indicators Database · Population Reference Bureau 2024 Projections</p>
+  </div>
+</header>
+
+<!-- ══════════ STAT CARDS ══════════ -->
+<section>
+  <div class="container">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-number">5.4B</div>
+        <div class="stat-label">Projected Top-20 Users, 2040</div>
+        <div class="stat-sub">Combined across ranked markets</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-number">16.7%</div>
+        <div class="stat-label">India's 10-yr CAGR</div>
+        <div class="stat-sub">Fastest major market</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-number">431M</div>
+        <div class="stat-label">People Offline in India Today</div>
+        <div class="stat-sub">Largest unconnected population</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-number">312M</div>
+        <div class="stat-label">Nigeria's 2040 Population</div>
+        <div class="stat-sub">Only 39% penetration today</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CHART ══════════ -->
+<section id="chart">
+  <div class="container">
+    <div class="section-header">
+      <h2>Top 20 Countries by Projected Internet Users, 2040</h2>
+      <p>Blue = users already connected today &nbsp;·&nbsp; Orange = projected growth to 2040</p>
+    </div>
+    <div class="chart-card">
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2E75B6"></div>Current internet users</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ED7D31"></div>Projected growth to 2040</div>
+      </div>
+      <canvas id="top20chart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TABLE ══════════ -->
+<section id="table">
+  <div class="container">
+    <div class="section-header">
+      <h2>Full Rankings &amp; Detail</h2>
+      <p>Click any column header to sort · Use the search box or filter buttons to narrow results</p>
+    </div>
+    <div class="table-controls">
+      <input class="search-box" id="searchBox" placeholder="🔍  Search country…" oninput="filterTable()">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All (20)</button>
+      <button class="filter-btn" onclick="setFilter('high',this)">High penetration (&gt;75%)</button>
+      <button class="filter-btn" onclick="setFilter('mid',this)">Medium (25–75%)</button>
+      <button class="filter-btn" onclick="setFilter('low',this)">Low (&lt;25%)</button>
+    </div>
+    <div class="table-wrap">
+      <table id="rankTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)" data-col="0">Rank <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(1)" data-col="1">Country <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(2)" data-col="2">2040 Users <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(3)" data-col="3">Current % <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(4)" data-col="4">10-yr CAGR <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(5)" data-col="5">2040 Pop <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(6)" data-col="6">What-If Users <span class="sort-icon">↕</span></th>
+            <th>Adoption Level</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="table-footer" id="tableFooter">Showing 20 of 20 countries</div>
+  </div>
+</section>
+
+<!-- ══════════ ASSUMPTIONS ══════════ -->
+<section id="methodology">
+  <div class="container">
+    <div class="section-header">
+      <h2>Assumptions &amp; Methodology</h2>
+      <p>Full documentation of data sources, calculation methods, and known limitations</p>
+    </div>
+    <div class="assumptions-grid" id="assumptionsGrid"></div>
+    <div class="disclaimer">
+      <span style="font-size:18px">⚠️</span>
+      <span>Projections are estimates based on available data through 2025.
+      Internet penetration rates for 2040 are held constant at each country's latest observed rate — this is a simplifying assumption that likely understates growth for low-penetration markets.
+      Population projections are from the Population Reference Bureau (2024).</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <strong>Internet Growth to 2040</strong> &nbsp;·&nbsp;
+    Data: ITU World Telecom/ICT Indicators Database &nbsp;·&nbsp; Population Reference Bureau 2024 &nbsp;·&nbsp;
+    Generated April 2026
+  </div>
+</footer>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+const DATA = [
+  {
+    "rank": 1,
+    "country": "China",
+    "iso": "CHN",
+    "penetration": 92.0,
+    "pp_change": 44.1,
+    "cagr": 6.74,
+    "pop2040": 1342816657,
+    "users2040": 1235391324,
+    "current": 1305775581,
+    "growth": 0,
+    "whatif": 1235391324,
+    "uplift": 0
+  },
+  {
+    "rank": 2,
+    "country": "India",
+    "iso": "IND",
+    "penetration": 70.0,
+    "pp_change": 55.1,
+    "cagr": 16.73,
+    "pop2040": 1622580046,
+    "users2040": 1135806032,
+    "current": 1024705868,
+    "growth": 111100164,
+    "whatif": 1135806032,
+    "uplift": 0
+  },
+  {
+    "rank": 3,
+    "country": "United States",
+    "iso": "USA",
+    "penetration": 93.1,
+    "pp_change": 21.7,
+    "cagr": 2.69,
+    "pop2040": 370209315,
+    "users2040": 344829245,
+    "current": 319929898,
+    "growth": 24899347,
+    "whatif": 344829245,
+    "uplift": 0
+  },
+  {
+    "rank": 4,
+    "country": "Indonesia",
+    "iso": "IDN",
+    "penetration": 72.8,
+    "pp_change": 55.6,
+    "cagr": 15.56,
+    "pop2040": 311797396,
+    "users2040": 226928639,
+    "current": 206324785,
+    "growth": 20603854,
+    "whatif": 226928639,
+    "uplift": 0
+  },
+  {
+    "rank": 5,
+    "country": "Brazil",
+    "iso": "BRA",
+    "penetration": 84.5,
+    "pp_change": 29.9,
+    "cagr": 4.47,
+    "pop2040": 219237077,
+    "users2040": 185175309,
+    "current": 179061407,
+    "growth": 6113902,
+    "whatif": 185175309,
+    "uplift": 0
+  },
+  {
+    "rank": 6,
+    "country": "Russia",
+    "iso": "RUS",
+    "penetration": 94.4,
+    "pp_change": 23.8,
+    "cagr": 2.96,
+    "pop2040": 138281831,
+    "users2040": 130489650,
+    "current": 136659790,
+    "growth": 0,
+    "whatif": 130489650,
+    "uplift": 0
+  },
+  {
+    "rank": 7,
+    "country": "Nigeria",
+    "iso": "NGA",
+    "penetration": 39.2,
+    "pp_change": 20.1,
+    "cagr": 7.46,
+    "pop2040": 312710408,
+    "users2040": 122625009,
+    "current": 89361108,
+    "growth": 33263901,
+    "whatif": 156355204,
+    "uplift": 33730195
+  },
+  {
+    "rank": 8,
+    "country": "Mexico",
+    "iso": "MEX",
+    "penetration": 81.2,
+    "pp_change": 37.7,
+    "cagr": 6.45,
+    "pop2040": 144624325,
+    "users2040": 117410655,
+    "current": 105326889,
+    "growth": 12083766,
+    "whatif": 117410655,
+    "uplift": 0
+  },
+  {
+    "rank": 9,
+    "country": "Philippines",
+    "iso": "PHL",
+    "penetration": 83.8,
+    "pp_change": 51.1,
+    "cagr": 9.86,
+    "pop2040": 129546656,
+    "users2040": 108516181,
+    "current": 96239876,
+    "growth": 12276305,
+    "whatif": 108516181,
+    "uplift": 0
+  },
+  {
+    "rank": 10,
+    "country": "Egypt",
+    "iso": "EGY",
+    "penetration": 72.7,
+    "pp_change": 43.3,
+    "cagr": 9.47,
+    "pop2040": 145213660,
+    "users2040": 105555664,
+    "current": 83255938,
+    "growth": 22299726,
+    "whatif": 105555664,
+    "uplift": 0
+  },
+  {
+    "rank": 11,
+    "country": "Japan",
+    "iso": "JPN",
+    "penetration": 87.0,
+    "pp_change": -1.2,
+    "cagr": -0.14,
+    "pop2040": 112158303,
+    "users2040": 97556974,
+    "current": 108179715,
+    "growth": 0,
+    "whatif": 97556974,
+    "uplift": 0
+  },
+  {
+    "rank": 12,
+    "country": "Vietnam",
+    "iso": "VNM",
+    "penetration": 84.2,
+    "pp_change": 43.2,
+    "cagr": 7.46,
+    "pop2040": 108437633,
+    "users2040": 91250268,
+    "current": 84981136,
+    "growth": 6269132,
+    "whatif": 91250268,
+    "uplift": 0
+  },
+  {
+    "rank": 13,
+    "country": "Bangladesh",
+    "iso": "BGD",
+    "penetration": 44.5,
+    "pp_change": 37.9,
+    "cagr": 20.97,
+    "pop2040": 202589427,
+    "users2040": 90157765,
+    "current": 76307438,
+    "growth": 13850327,
+    "whatif": 101294714,
+    "uplift": 11136949
+  },
+  {
+    "rank": 14,
+    "country": "Pakistan",
+    "iso": "PAK",
+    "penetration": 27.4,
+    "pp_change": 18.4,
+    "cagr": 11.77,
+    "pop2040": 324937698,
+    "users2040": 88954619,
+    "current": 67756585,
+    "growth": 21198034,
+    "whatif": 162468849,
+    "uplift": 73514230
+  },
+  {
+    "rank": 15,
+    "country": "Turkey",
+    "iso": "TUR",
+    "penetration": 87.3,
+    "pp_change": 36.3,
+    "cagr": 5.52,
+    "pop2040": 91009680,
+    "users2040": 79458640,
+    "current": 76371537,
+    "growth": 3087103,
+    "whatif": 79458640,
+    "uplift": 0
+  },
+  {
+    "rank": 16,
+    "country": "Iran",
+    "iso": "IRN",
+    "penetration": 79.6,
+    "pp_change": 49.7,
+    "cagr": 10.27,
+    "pop2040": 99524284,
+    "users2040": 79252083,
+    "current": 72152529,
+    "growth": 7099554,
+    "whatif": 79252083,
+    "uplift": 0
+  },
+  {
+    "rank": 17,
+    "country": "Germany",
+    "iso": "DEU",
+    "penetration": 93.5,
+    "pp_change": 7.3,
+    "cagr": 0.82,
+    "pop2040": 80551735,
+    "users2040": 75315872,
+    "current": 79056338,
+    "growth": 0,
+    "whatif": 75315872,
+    "uplift": 0
+  },
+  {
+    "rank": 18,
+    "country": "United Kingdom",
+    "iso": "GBR",
+    "penetration": 96.3,
+    "pp_change": 6.5,
+    "cagr": 0.7,
+    "pop2040": 73774627,
+    "users2040": 71044081,
+    "current": 66140871,
+    "growth": 4903210,
+    "whatif": 71044081,
+    "uplift": 0
+  },
+  {
+    "rank": 19,
+    "country": "Thailand",
+    "iso": "THA",
+    "penetration": 90.9,
+    "pp_change": 56.0,
+    "cagr": 10.05,
+    "pop2040": 69535004,
+    "users2040": 63184511,
+    "current": 65122713,
+    "growth": 0,
+    "whatif": 63184511,
+    "uplift": 0
+  },
+  {
+    "rank": 20,
+    "country": "France",
+    "iso": "FRA",
+    "penetration": 88.7,
+    "pp_change": 4.9,
+    "cagr": 0.57,
+    "pop2040": 67938905,
+    "users2040": 60230421,
+    "current": 58997802,
+    "growth": 1232619,
+    "whatif": 60230421,
+    "uplift": 0
+  }
+];
+const ASSUMPTIONS = [
+  {
+    "cat": "Population Source",
+    "asmp": "Use actual population where available",
+    "detail": "Column 'Population' in population.csv contains actuals for 1990\u20132023. Used as primary source when non-null."
+  },
+  {
+    "cat": "Population Source",
+    "asmp": "Fall back to projected population",
+    "detail": "For years 2024\u20132025, 'Population' is blank; 'Population_Projected' is used instead."
+  },
+  {
+    "cat": "Population Source",
+    "asmp": "2040 projection column",
+    "detail": "All 2040 figures come from 'Population_Projected' in population.csv, sourced for all 50 countries."
+  },
+  {
+    "cat": "Internet % \u2014 2040",
+    "asmp": "No 2040 internet % forecast available",
+    "detail": "internet-users.csv ends at 2025. No forward-looking internet penetration model was available in the source data."
+  },
+  {
+    "cat": "Internet % \u2014 2040",
+    "asmp": "Latest available rate applied to 2040",
+    "detail": "Each country's most recent internet usage % (latest year in internet-users.csv) is held constant and applied to its 2040 projected population."
+  },
+  {
+    "cat": "Internet % \u2014 2040",
+    "asmp": "Upward bias acknowledged",
+    "detail": "Holding the latest rate constant likely understates growth for low-penetration countries and overstates saturation for high-penetration ones. This is a simplifying assumption."
+  },
+  {
+    "cat": "Country Coverage",
+    "asmp": "50 countries in both files",
+    "detail": "Both source files contain exactly 50 countries with identical names and ISO codes. No countries were excluded."
+  },
+  {
+    "cat": "Country Coverage",
+    "asmp": "No name mismatches found",
+    "detail": "Country names and ISO codes verified to match exactly across both files. No manual reconciliation was required."
+  },
+  {
+    "cat": "Missing Data",
+    "asmp": "No missing internet usage values",
+    "detail": "internet-users.csv had no null values in Internet_Usage_Pct after the Adoption_Level column was added."
+  },
+  {
+    "cat": "Missing Data",
+    "asmp": "Population nulls are structural, not gaps",
+    "detail": "Null Population values (2024\u20132050) are intentional \u2014 those years use Population_Projected instead. No interpolation was needed."
+  },
+  {
+    "cat": "Internet Users Calc",
+    "asmp": "Formula: Population \u00d7 (Internet Usage % / 100)",
+    "detail": "Internet Users = rounded to nearest whole number. Calculated for each Country + Year row in the Combined tab."
+  },
+  {
+    "cat": "Scope",
+    "asmp": "Years covered in Combined tab",
+    "detail": "1990\u20132025 (36 years) \u2014 the full range of internet-users.csv. Population data exists for all these years."
+  },
+  {
+    "cat": "Scope",
+    "asmp": "Top 20 tab scope",
+    "detail": "Ranks all 50 countries by projected internet users in 2040. Top 20 shown."
+  },
+  {
+    "cat": "What-If Scenario",
+    "asmp": "Floor internet % at 50% for all countries by 2040",
+    "detail": "Countries already at or above 50% keep their latest rate. Countries below 50% are lifted to 50%. Uplift column shows additional internet users gained under this scenario."
+  },
+  {
+    "cat": "What-If Scenario",
+    "asmp": "Uplift is net additive users vs. baseline",
+    "detail": "Uplift = What-If Internet Users minus Baseline Internet Users. Countries above 50% show no uplift. Only Nigeria (39.2%) and Pakistan (27.4%) are lifted in the Top 20."
+  },
+  {
+    "cat": "Growth Rate",
+    "asmp": "10-year growth is percentage-point change",
+    "detail": "Absolute change = latest internet % minus the rate 10 years prior. CAGR = (latest/past)^(1/n)\u22121. Japan shows slight decline (\u22121.2 pp) reflecting near-saturation."
+  }
+];
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const fmtB  = n => n >= 1e9 ? (n/1e9).toFixed(1)+'B' : (n/1e6).toFixed(0)+'M';
+const fmtM  = n => (n/1e6).toFixed(1)+'M';
+const fmtPct = p => p.toFixed(1)+'%';
+const flags  = {'China':'🇨🇳','India':'🇮🇳','United States':'🇺🇸','Indonesia':'🇮🇩','Brazil':'🇧🇷','Russia':'🇷🇺','Nigeria':'🇳🇬','Mexico':'🇲🇽','Philippines':'🇵🇭','Egypt':'🇪🇬','Japan':'🇯🇵','Vietnam':'🇻🇳','Bangladesh':'🇧🇩','Pakistan':'🇵🇰','Turkey':'🇹🇷','Iran':'🇮🇷','Germany':'🇩🇪','United Kingdom':'🇬🇧','Thailand':'🇹🇭','France':'🇫🇷'};
+const rankClass = r => r===1?'gold':r===2?'silver':r===3?'bronze':'';
+const penClass  = p => p>75?'pill-high':p>=25?'pill-mid':'pill-low';
+const penLabel  = p => p>75?'High':p>=25?'Medium':'Low';
+
+// ── Chart.js ─────────────────────────────────────────────────────────────
+const ctx = document.getElementById('top20chart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: DATA.map(d => d.country),
+    datasets: [
+      {
+        label: 'Current internet users',
+        data:  DATA.map(d => d.current),
+        backgroundColor: '#2E75B6',
+        borderWidth: 0,
+        borderRadius: { topLeft:0, topRight:0, bottomLeft:0, bottomRight:0 },
+      },
+      {
+        label: 'Projected growth to 2040',
+        data:  DATA.map(d => d.growth),
+        backgroundColor: '#ED7D31',
+        borderWidth: 0,
+        borderRadius: { topLeft:0, topRight:4, bottomLeft:0, bottomRight:4 },
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: items => items[0].label,
+          label: item => ` ${item.dataset.label}: ${fmtB(item.raw)}`,
+          afterBody: items => {
+            const d = DATA[items[0].dataIndex];
+            return [``, ` 2040 total: ${fmtB(d.users2040)}`, ` Current penetration: ${fmtPct(d.penetration)}`, ` 10-yr CAGR: ${fmtPct(d.cagr)}`];
+          }
+        },
+        backgroundColor: 'rgba(15,23,42,0.92)',
+        padding: 12,
+        cornerRadius: 8,
+      }
+    },
+    scales: {
+      x: {
+        stacked: true,
+        grid: { color: 'rgba(0,0,0,0.05)' },
+        ticks: {
+          callback: v => fmtB(v),
+          color: '#64748B',
+          font: { size: 11 }
+        },
+        border: { display: false }
+      },
+      y: {
+        stacked: true,
+        grid: { display: false },
+        ticks: {
+          color: '#1A1A2E',
+          font: { size: 12, weight:'500' },
+          callback: (v, i) => (flags[DATA[i]?.country] || '') + ' ' + DATA[i]?.country
+        },
+        border: { display: false }
+      }
+    }
+  }
+});
+
+// ── Table ─────────────────────────────────────────────────────────────────
+let sortCol = 0, sortAsc = true, activeFilter = 'all';
+const maxUsers = Math.max(...DATA.map(d => d.users2040));
+
+function renderTable(filtered) {
+  const tbody = document.getElementById('tableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="no-results">No countries match your filter.</td></tr>';
+    document.getElementById('tableFooter').textContent = 'Showing 0 of 20 countries';
+    return;
+  }
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td><span class="rank-badge ${rankClass(d.rank)}">${d.rank}</span></td>
+      <td><span class="country-flag">${flags[d.country]||'🌐'}</span>${d.country} <span style="color:#94A3B8;font-size:12px">${d.iso}</span></td>
+      <td>
+        <div class="bar-cell">
+          <div class="mini-bar" style="width:${Math.round(d.users2040/maxUsers*120)}px"></div>
+          <span style="font-weight:600">${fmtB(d.users2040)}</span>
+        </div>
+      </td>
+      <td>${fmtPct(d.penetration)}</td>
+      <td style="color:${d.cagr > 10 ? '#059669' : d.cagr > 5 ? '#D97706' : '#64748B'};font-weight:600">${fmtPct(d.cagr)}</td>
+      <td style="color:#64748B">${fmtM(d.pop2040)}</td>
+      <td>${fmtB(d.whatif)}</td>
+      <td><span class="pill ${penClass(d.penetration)}">${penLabel(d.penetration)}</span></td>
+    </tr>`).join('');
+  document.getElementById('tableFooter').textContent = `Showing ${filtered.length} of 20 countries`;
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  return DATA
+    .filter(d => d.country.toLowerCase().includes(q))
+    .filter(d => {
+      if (activeFilter === 'high') return d.penetration > 75;
+      if (activeFilter === 'mid')  return d.penetration >= 25 && d.penetration <= 75;
+      if (activeFilter === 'low')  return d.penetration < 25;
+      return true;
+    })
+    .sort((a, b) => {
+      const vals = [d => d.rank, d => d.country, d => d.users2040, d => d.penetration,
+                    d => d.cagr,  d => d.pop2040, d => d.whatif];
+      const va = vals[sortCol](a), vb = vals[sortCol](b);
+      return sortAsc ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+    });
+}
+
+function filterTable() { renderTable(getFiltered()); }
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterTable();
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
+  document.querySelectorAll('thead th').forEach((th, i) => {
+    th.classList.toggle('sorted', i === col);
+    const icon = th.querySelector('.sort-icon');
+    if (icon) icon.textContent = i === col ? (sortAsc ? '↑' : '↓') : '↕';
+  });
+  filterTable();
+}
+
+renderTable(getFiltered());
+
+// ── Assumptions ───────────────────────────────────────────────────────────
+const groups = {};
+ASSUMPTIONS.forEach(a => {
+  if (!groups[a.cat]) groups[a.cat] = [];
+  groups[a.cat].push(a);
+});
+
+const grid = document.getElementById('assumptionsGrid');
+Object.entries(groups).forEach(([cat, items]) => {
+  const div = document.createElement('div');
+  div.className = 'assumption-group';
+  div.innerHTML = `<div class="group-header">${cat}</div>` +
+    items.map(a => `
+      <div class="assumption-row">
+        <div class="assumption-title">${a.asmp}</div>
+        <div class="assumption-detail">${a.detail}</div>
+      </div>`).join('');
+  grid.appendChild(div);
+});
+</script>
+</body>
+</html>

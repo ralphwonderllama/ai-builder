@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Audit — Randy Daems | AI Builder Automation Portfolio</title>
+<style>
+  :root {
+    --bg:#0d0f14; --bg-card:#141720; --bg-card-2:#1a1e2e; --border:#252a3a;
+    --accent:#4f8ef7; --accent2:#7c6af4; --accent3:#38c9a0; --accent4:#f59e3f; --accent5:#f05a7c;
+    --text:#e2e6f0; --text-muted:#7a849c; --text-dim:#4a5568;
+    --tag-green:rgba(56,201,160,.12); --tag-blue:rgba(79,142,247,.12);
+    --tag-purple:rgba(124,106,244,.12); --tag-amber:rgba(245,158,63,.12); --tag-red:rgba(240,90,124,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.65}
+  .page{max-width:1060px;margin:0 auto;padding:0 24px 80px}
+
+  /* Header */
+  .header{padding:52px 0 36px;border-bottom:1px solid var(--border);margin-bottom:40px}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .header-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--tag-blue);padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:14px}
+  .header h1{font-size:30px;font-weight:700;color:#fff;line-height:1.2}
+  .goal-line{margin-top:12px;font-size:14px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .goal-pill{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:13px;font-weight:600;padding:5px 14px;border-radius:20px}
+  .header-meta{text-align:right}
+  .header-meta .date{font-size:13px;color:var(--text-muted)}
+  .header-meta .portfolio-link{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin-top:6px}
+
+  /* Section */
+  .section{margin-bottom:48px}
+  .section-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .section-num{background:var(--bg-card-2);border:1px solid var(--border);font-size:10px;font-weight:700;color:var(--accent);padding:2px 7px;border-radius:4px}
+
+  /* Grid */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+  @media(max-width:700px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+  /* Cards */
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px 22px}
+  .card-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+
+  /* Stats */
+  .stat{text-align:center;padding:22px 16px}
+  .stat-value{font-size:30px;font-weight:800;line-height:1}
+  .stat-label{font-size:12px;color:var(--text-muted);margin-top:6px}
+  .stat-sub{font-size:11px;color:var(--text-dim);margin-top:3px}
+
+  /* App bar chart */
+  .app-row{margin-bottom:11px}
+  .app-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .app-name{color:var(--text);font-weight:500;display:flex;align-items:center;gap:6px}
+  .app-hrs{color:var(--text-muted);font-size:12px}
+  .bar-track{background:var(--bg-card-2);border-radius:4px;height:5px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px}
+  .app-sub{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+  /* Browser donut */
+  .cat-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .cat-row:last-child{border-bottom:none}
+  .cat-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .cat-name{font-size:13px;font-weight:500;flex:1}
+  .cat-pct{font-size:14px;font-weight:700}
+  .cat-count{font-size:11px;color:var(--text-muted);margin-left:6px}
+
+  /* Meeting rows */
+  .mtg-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+  .mtg-row:last-child{border-bottom:none}
+  .mtg-left{display:flex;align-items:center;gap:10px}
+  .mtg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .mtg-name{font-size:13px;font-weight:500}
+  .mtg-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+  .mtg-hrs{font-size:19px;font-weight:700}
+  .mtg-hrs span{font-size:11px;font-weight:400;color:var(--text-muted);margin-left:2px}
+
+  /* Email items */
+  .email-item{padding:11px 0;border-bottom:1px solid var(--border)}
+  .email-item:last-child{border-bottom:none}
+  .etag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;display:inline-block;margin-bottom:4px}
+  .etag-send{background:var(--tag-blue);color:var(--accent)}
+  .etag-recv{background:var(--tag-green);color:var(--accent3)}
+  .etag-hi{background:var(--tag-purple);color:var(--accent2)}
+  .etag-admin{background:rgba(120,120,120,.12);color:#888}
+  .email-desc{font-size:13px;color:var(--text)}
+  .email-note{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+  /* Diagnostics */
+  .diag-row{display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--bg-card-2);border-radius:10px;margin-bottom:10px}
+  .diag-icon{font-size:22px;flex-shrink:0}
+  .diag-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+  .diag-value{font-size:15px;font-weight:600;color:var(--text);margin-top:1px}
+  .diag-note{font-size:12px;color:var(--text-muted);margin-top:2px}
+  .diag-badge{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
+  .badge-warn{background:rgba(240,90,124,.12);color:var(--accent5)}
+  .badge-ok{background:var(--tag-green);color:var(--accent3)}
+  .badge-caution{background:var(--tag-amber);color:var(--accent4)}
+
+  /* Observations */
+  .obs-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px;border-left:3px solid var(--accent)}
+  .obs-card:nth-child(2){border-left-color:var(--accent2)}
+  .obs-card:nth-child(3){border-left-color:var(--accent3)}
+  .obs-card:nth-child(4){border-left-color:var(--accent4)}
+  .obs-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:7px}
+  .obs-text{font-size:13px;color:var(--text-muted);line-height:1.75}
+  .obs-text strong{color:var(--text)}
+
+  /* Goal alignment */
+  .goal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+  .goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .goal-name{font-size:14px;font-weight:700;color:#fff}
+  .goal-pct{font-size:24px;font-weight:800}
+  .goal-bar-track{background:var(--bg-card-2);border-radius:4px;height:5px;margin-bottom:10px}
+  .goal-bar-fill{height:100%;border-radius:4px}
+  .goal-notes{font-size:12px;color:var(--text-muted);line-height:1.7}
+  .goal-notes strong{color:var(--text)}
+
+  /* Opportunity cards */
+  .opp-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+  .opp-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .opp-rank{font-size:11px;font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;padding:3px 10px;border-radius:20px;flex-shrink:0;margin-top:2px}
+  .opp-title{font-size:16px;font-weight:700;color:#fff;flex:1}
+  .opp-outcome{font-size:14px;font-style:italic;color:var(--accent3);margin-bottom:14px;padding-left:12px;border-left:2px solid rgba(56,201,160,.3)}
+  .opp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media(max-width:640px){.opp-grid{grid-template-columns:1fr}}
+  .opp-fl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px}
+  .opp-fv{font-size:13px;color:var(--text-muted);line-height:1.5}
+  .opp-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .effort-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
+  .effort-quick{background:var(--tag-green);color:var(--accent3)}
+  .effort-medium{background:var(--tag-amber);color:var(--accent4)}
+  .effort-big{background:var(--tag-red);color:var(--accent5)}
+  .hrs-badge{font-size:13px;font-weight:700;color:var(--accent);background:var(--tag-blue);padding:4px 12px;border-radius:20px}
+  .draft-tag{font-size:10px;color:var(--text-dim);margin-left:auto;border:1px solid var(--border);padding:3px 8px;border-radius:4px}
+
+  /* Sources */
+  .src-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+  .src-row:last-child{border-bottom:none}
+  .src-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .src-name{font-size:13px;font-weight:600}
+  .src-range{font-size:12px;color:var(--text-muted);margin-top:1px}
+  .src-status{margin-left:auto;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .s-ok{background:var(--tag-green);color:var(--accent3)}
+  .s-miss{background:rgba(120,120,120,.12);color:var(--text-dim)}
+  .s-partial{background:var(--tag-amber);color:var(--accent4)}
+
+  /* Inline */
+  .hl{color:#fff;font-weight:600}
+  .hl-a{color:var(--accent);font-weight:600}
+  .hl-g{color:var(--accent3);font-weight:600}
+  .hl-am{color:var(--accent4);font-weight:600}
+  .hl-r{color:var(--accent5);font-weight:600}
+
+  .footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);text-align:center}
+
+  .tb-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .tb-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)}
+  .tb-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+  .highlight-box{background:var(--bg-card-2);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:12px;color:var(--text-muted);line-height:1.7}
+  .highlight-box strong{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-label">AI Builder Automation Portfolio</div>
+  <div class="header-top">
+    <div>
+      <h1>Time Audit — Randy Daems</h1>
+      <div class="goal-line">
+        <span>Top goal:</span>
+        <span class="goal-pill">Land VP of International @ Pattern</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="date">May 5, 2026</div>
+      <div class="portfolio-link">Part of my AI Builder Automation Portfolio</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 1 ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">01</span> How I Actually Spend My Time</div>
+
+  <!-- Top stats -->
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card stat">
+      <div class="stat-value" style="color:var(--accent)">21h</div>
+      <div class="stat-label">Active screen time</div>
+      <div class="stat-sub">weekdays 8am–6:30pm · 12 days</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-value" style="color:var(--accent2)">111</div>
+      <div class="stat-label">Avg app switches/day</div>
+      <div class="stat-sub">worst: 304 on Apr 16</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-value" style="color:var(--accent3)">3-AI</div>
+      <div class="stat-label">AI tool stack active</div>
+      <div class="stat-sub">Claude + ChatGPT + Gemini</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-value" style="color:var(--accent4)">7.5%</div>
+      <div class="stat-label">Safari = social/YouTube</div>
+      <div class="stat-sub">slightly above 5% threshold</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+
+    <!-- App usage -->
+    <div class="card">
+      <div class="card-title">Top 10 apps — screen time (weekdays 8am–6:30pm)</div>
+
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">🌐 Chrome</span><span class="app-hrs">7.3 hrs · 335 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent)"></div></div>
+        <div class="app-sub">Primary browser since recent switch · Vercel, ChatGPT, Gemini, Leland</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">🤖 Claude (desktop)</span><span class="app-hrs">3.3 hrs · 244 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--accent2)"></div></div>
+        <div class="app-sub">244 sessions = deeply integrated into daily workflow</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">🧭 Safari</span><span class="app-hrs">3.1 hrs · 190 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--accent3)"></div></div>
+        <div class="app-sub">LinkedIn, Leland, ExpertVoice, YouTube</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">📁 Finder</span><span class="app-hrs">1.3 hrs · 142 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:18%;background:#5588cc)"></div></div>
+        <div class="app-sub">High session count = frequent file context switching</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">📧 Outlook</span><span class="app-hrs">1.1 hrs · 91 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--accent4)"></div></div>
+        <div class="app-sub">Email management · job search threads</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">📊 PowerPoint</span><span class="app-hrs">1.1 hrs · 36 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:15%;background:#8855cc)"></div></div>
+        <div class="app-sub">Likely coaching materials or job search presentations</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">📝 Word</span><span class="app-hrs">0.8 hrs · 23 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:10%;background:#558855)"></div></div>
+        <div class="app-sub">Documents — coaching, résumé, or proposals</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">💬 Messages</span><span class="app-hrs">0.65 hrs · 66 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:9%;background:#6699aa)"></div></div>
+        <div class="app-sub">66 sessions = frequent check-ins, likely Tanya/client coordination</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">📹 Zoom</span><span class="app-hrs">0.44 hrs · 36 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:6%;background:#cc6677)"></div></div>
+        <div class="app-sub">Coaching sessions · Shawn calls · networking</div>
+      </div>
+      <div class="app-row">
+        <div class="app-label"><span class="app-name">🎙️ Wispr Flow</span><span class="app-hrs">0.12 hrs · 7 sessions</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--accent3)"></div></div>
+        <div class="app-sub">AI voice dictation — AI-native workflow signal</div>
+      </div>
+
+      <div class="highlight-box">
+        Also active: <strong>Granola</strong> (AI meeting notes, 3 sessions) · <strong>Teams</strong> (0.3 hrs — Christina catch-up) · <strong>Adobe Photoshop web</strong> (0.14 hrs) · <strong>Slack</strong> (0.35 hrs — Leland community only)
+      </div>
+    </div>
+
+    <!-- Browser breakdown -->
+    <div class="card">
+      <div class="card-title">Browser activity — combined Chrome + Safari (weekdays)</div>
+
+      <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px">CHROME — 464 filtered visits (recent, work-focused)</div>
+
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent2)"></div>
+        <div class="cat-name">AI Tools</div>
+        <div class="cat-pct" style="color:var(--accent2)">27%</div>
+        <div class="cat-count">126 visits</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent4)"></div>
+        <div class="cat-name">Building (Vercel, GitHub, Web3Forms, Lovable)</div>
+        <div class="cat-pct" style="color:var(--accent4)">~25%</div>
+        <div class="cat-count">~120 visits</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent)"></div>
+        <div class="cat-name">Research (Google, LinkedIn, Crunchbase)</div>
+        <div class="cat-pct" style="color:var(--accent)">13%</div>
+        <div class="cat-count">61 visits</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent3)"></div>
+        <div class="cat-name">Meetings / Ops (Zoom, Google Meet)</div>
+        <div class="cat-pct" style="color:var(--accent3)">2%</div>
+        <div class="cat-count">10 visits</div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-dim);margin:16px 0 10px">SAFARI — 689 filtered visits (broader, personal/work mix)</div>
+
+      <div class="cat-row">
+        <div class="cat-dot" style="background:#cc8844"></div>
+        <div class="cat-name">ExpertVoice.com</div>
+        <div class="cat-pct" style="color:#cc8844">28%</div>
+        <div class="cat-count">195 visits — dominant</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent)"></div>
+        <div class="cat-name">Research (LinkedIn, Google, Crunchbase)</div>
+        <div class="cat-pct" style="color:var(--accent)">24%</div>
+        <div class="cat-count">164 visits</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent2)"></div>
+        <div class="cat-name">AI Tools / Leland platform</div>
+        <div class="cat-pct" style="color:var(--accent2)">14%</div>
+        <div class="cat-count">95 visits</div>
+      </div>
+      <div class="cat-row">
+        <div class="cat-dot" style="background:var(--accent4)"></div>
+        <div class="cat-name">Building (Vercel, GitHub, Web3Forms)</div>
+        <div class="cat-pct" style="color:var(--accent4)">9%</div>
+        <div class="cat-count">65 visits</div>
+      </div>
+      <div class="cat-row" style="border-bottom:none">
+        <div class="cat-dot" style="background:var(--accent5)"></div>
+        <div class="cat-name">Social / YouTube ⚠️</div>
+        <div class="cat-pct" style="color:var(--accent5)">7.5%</div>
+        <div class="cat-count">52 visits — above 5% flag</div>
+      </div>
+
+      <div class="highlight-box" style="margin-top:12px">
+        <strong>Notable domains:</strong> chatgpt.com (58 Chrome) · gemini.google.com (42) · innovacean-site.vercel.app (32 combined) · linkedin.com (85 Safari) · loom.com (27) · randy-daems.vercel.app (3) · trainai-app.vercel.app (3) · <strong>auditor.warrencountyohio.gov</strong> (9) · <strong>minneapolisparks.org</strong> (8) · notebooklm.google.com (5) · polymarket.com (3)
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Calendar — structured time by type (Apr 15 – May 5)</div>
+      <div class="mtg-row">
+        <div class="mtg-left"><div class="mtg-dot" style="background:var(--accent2)"></div>
+          <div><div class="mtg-name">AI Builder L2 + Leland events</div><div class="mtg-sub">7 bootcamp sessions + 3 Leland events</div></div>
+        </div>
+        <div class="mtg-hrs" style="color:var(--accent2)">15<span>hrs</span></div>
+      </div>
+      <div class="mtg-row">
+        <div class="mtg-left"><div class="mtg-dot" style="background:var(--accent3)"></div>
+          <div><div class="mtg-name">Leland coaching (client sessions)</div><div class="mtg-sub">Tanya ×3, Shawn ×2, Bennett ×1</div></div>
+        </div>
+        <div class="mtg-hrs" style="color:var(--accent3)">5.25<span>hrs</span></div>
+      </div>
+      <div class="mtg-row">
+        <div class="mtg-left"><div class="mtg-dot" style="background:#e06060"></div>
+          <div><div class="mtg-name">Pattern — final round interview</div><div class="mtg-sub">Apr 28 with Brett · references sent Apr 30</div></div>
+        </div>
+        <div class="mtg-hrs" style="color:#e06060">0.75<span>hrs</span></div>
+      </div>
+      <div class="mtg-row">
+        <div class="mtg-left"><div class="mtg-dot" style="background:var(--text-dim)"></div>
+          <div><div class="mtg-name">Networking (Chris, Dorette)</div><div class="mtg-sub">1:1 catch-ups with former colleagues</div></div>
+        </div>
+        <div class="mtg-hrs" style="color:var(--text-muted)">0.75<span>hrs</span></div>
+      </div>
+      <div class="mtg-row" style="border-bottom:none">
+        <div class="mtg-left"><div class="mtg-dot" style="background:var(--text-dim)"></div>
+          <div><div class="mtg-name">Drive (recurring Mon/Thu commute)</div><div class="mtg-sub">Blocked calendar slots</div></div>
+        </div>
+        <div class="mtg-hrs" style="color:var(--text-muted)">2.0<span>hrs</span></div>
+      </div>
+      <div class="tb-row">
+        <div class="tb-item"><div class="tb-sw" style="background:var(--accent2)"></div>AI learning 62%</div>
+        <div class="tb-item"><div class="tb-sw" style="background:var(--accent3)"></div>Coaching 22%</div>
+        <div class="tb-item"><div class="tb-sw" style="background:#e06060"></div>Job search 3%</div>
+        <div class="tb-item"><div class="tb-sw" style="background:var(--text-dim)"></div>Other 13%</div>
+      </div>
+    </div>
+
+    <!-- Email + Slack -->
+    <div class="card">
+      <div class="card-title">Email patterns (30-day window)</div>
+      <div class="email-item">
+        <div class="etag etag-hi">Job Search</div>
+        <div class="email-desc">Pattern VP International — 5+ exchanges with Siddhi &amp; Jacob · references sent Apr 30</div>
+        <div class="email-note">Most mission-critical thread · awaiting final decision</div>
+      </div>
+      <div class="email-item">
+        <div class="etag etag-send">Sent Campaign</div>
+        <div class="email-desc">15+ executive search firm partners on one morning (March 10) — Russell Reynolds, Korn Ferry, Spencer Stuart, Heidrick, Egon Zehnder, TrueSearch</div>
+        <div class="email-note">Near-identical templates, all sent manually</div>
+      </div>
+      <div class="email-item">
+        <div class="etag etag-recv">Coaching</div>
+        <div class="email-desc">Tanya Starck — 8+ emails for scheduling, rescheduling, Zoom links, payment confirmation</div>
+        <div class="email-note">Most email-intensive client · all handled manually</div>
+      </div>
+      <div class="email-item">
+        <div class="etag etag-recv">Leland Platform</div>
+        <div class="email-desc">Session reminders, coaching requests, "you missed" digests, coach newsletters</div>
+        <div class="email-note">~4–6/week · some unread · platform not monitored in real time</div>
+      </div>
+      <div class="email-item" style="padding-bottom:0">
+        <div class="etag etag-admin">Admin</div>
+        <div class="email-desc">Zoom card expiry · DreamHost removal · Slack Pro trial ended · Webflow workspace invite</div>
+        <div class="email-note">Platform housekeeping sitting unresolved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back-to-back + context switch detail -->
+  <div class="card">
+    <div class="card-title">Context switching &amp; crunch days</div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">DAILY APP SWITCHES (weekdays)</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">Apr 15 Wed</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:80%;background:var(--accent4);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);width:38px">244</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--accent5);width:80px;font-weight:700">Apr 16 Thu ⚠</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:100%;background:var(--accent5);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--accent5);width:38px;font-weight:700">304</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">Apr 17 Fri</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:18%;background:var(--accent3);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);width:38px">55</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">Apr 20 Mon</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:30%;background:var(--accent);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);width:38px">90</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">Apr 21–26</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:8%;background:var(--text-dim);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-dim);width:38px">~25</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">Apr 30 Thu</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:59%;background:var(--accent4);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);width:38px">181</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:12px;color:var(--text-muted);width:80px">May 1–5</div>
+            <div style="flex:1;background:var(--bg-card-2);border-radius:3px;height:14px;overflow:hidden"><div style="width:26%;background:var(--accent);height:100%;border-radius:3px"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);width:38px">~80</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-muted)">Avg: <strong style="color:var(--text)">111 switches/day</strong> &nbsp;·&nbsp; Gap Apr 22–26 = traveling</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">WORST CRUNCH DAYS</div>
+        <div style="padding:12px;background:rgba(240,90,124,.07);border:1px solid rgba(240,90,124,.2);border-radius:8px;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;color:var(--accent5)">Apr 16 — 304 switches (worst day)</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Leland Level 1 bootcamp + Drive ×2 + Shawn call + heavy Chrome/Claude usage. Highest fragmentation of the period.</div>
+        </div>
+        <div style="padding:12px;background:rgba(245,158,63,.07);border:1px solid rgba(245,158,63,.2);border-radius:8px;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;color:var(--accent4)">Apr 28 — 3 back-to-back events</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Pattern final interview 3:30pm → AI L2 bootcamp 5pm → Leland AI event 5:30pm. Zero buffer between all three.</div>
+        </div>
+        <div style="padding:12px;background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-radius:8px">
+          <div style="font-size:12px;font-weight:700;color:var(--accent)">Apr 30 — 181 switches, rebound day</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">First full high-activity day back post-travel. Chris catch-up + heavy Chrome building work visible in browser data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: DIAGNOSTICS ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">02</span> Key Diagnostics</div>
+
+  <div class="diag-row">
+    <div class="diag-icon">⚡</div>
+    <div>
+      <div class="diag-label">Context switching rate</div>
+      <div class="diag-value">111 app switches/day average · 304 on worst day (Apr 16)</div>
+      <div class="diag-note">For reference, knowledge workers averaging 200+ switches/day show measurable deep work degradation. At 111 avg with spikes to 304, fragmentation is real on heavy days — but light days (Apr 17: 55, Apr 27: 11) show you can find focus when the calendar clears.</div>
+    </div>
+    <div class="diag-badge badge-caution">Moderate</div>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">🧠</div>
+    <div>
+      <div class="diag-label">Meeting load vs. deep work ratio</div>
+      <div class="diag-value">62% of structured calendar = passive learning · only 3% = job search</div>
+      <div class="diag-note">The bootcamp is intentional, but it competes with deep work. The Innovacean website build (100+ browser visits, Vercel/GitHub/Lovable) is real deep work — but it's entirely off-calendar and invisible in time tracking.</div>
+    </div>
+    <div class="diag-badge badge-caution">Watch</div>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">🔄</div>
+    <div>
+      <div class="diag-label">Reactive vs. proactive split</div>
+      <div class="diag-value">Reactive: coaching admin + Leland notifications · Proactive: job search emails + website build</div>
+      <div class="diag-note">Messages app (66 sessions) + Outlook (91 sessions) showing constant communication check-ins. The website build in Chrome is your most proactive deep-work signal — but it happens in stolen moments, not scheduled blocks.</div>
+    </div>
+    <div class="diag-badge badge-caution">Mixed</div>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">⏳</div>
+    <div>
+      <div class="diag-label">Top time drain #1 — Leland coaching admin</div>
+      <div class="diag-value">Messages (66 sessions) + email back-and-forth = ~45 min/week in coordination overhead</div>
+      <div class="diag-note">Tanya alone: 8+ emails, multiple iMessage threads. Wrong Zoom links, rescheduling, payment confusion. Each new client multiplies this linearly.</div>
+    </div>
+    <div class="diag-badge badge-warn">Drain</div>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">📨</div>
+    <div>
+      <div class="diag-label">Top time drain #2 — Manual recruiter outreach</div>
+      <div class="diag-value">15+ near-identical emails sent manually in one morning (March 10)</div>
+      <div class="diag-note">All to executive search firms, same subject line "Target / P&amp;G / Luxottica – VP Strategy &amp; Growth". Estimated 2+ hours of manual effort. Zero tracking system visible. If Pattern doesn't close, this needs to scale — and it can't do so manually.</div>
+    </div>
+    <div class="diag-badge badge-warn">Drain</div>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">🌐</div>
+    <div>
+      <div class="diag-label">Top time drain #3 — ExpertVoice.com (195 Safari visits during work hours)</div>
+      <div class="diag-value">Single largest Safari domain · 28% of filtered Safari visits</div>
+      <div class="diag-note">ExpertVoice is a brand expert/discount platform — possibly fitness or outdoor gear related. 195 visits during work hours is a significant attention pattern worth examining. Could indicate a browsing habit that competes with deep work blocks.</div>
+    </div>
+    <div class="diag-badge badge-warn">Flag</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: OBSERVATIONS ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">03</span> Sharp Observations</div>
+
+  <div class="obs-card">
+    <div class="obs-title">You're running a 3-AI-tool stack — but haven't wired them together yet.</div>
+    <div class="obs-text">
+      The data shows <strong>Claude desktop (3.3 hrs, 244 sessions)</strong> + <strong>ChatGPT in Chrome (58 visits)</strong> + <strong>Gemini (42 visits)</strong> + Wispr Flow (voice) + Granola (meeting notes) + NotebookLM (5 visits). That's five AI tools active in parallel. The tools are present; the system isn't. Each tool is being used as a standalone prompt box rather than as part of an integrated workflow. The L2 bootcamp you just completed is specifically about chaining these — the opportunity is to point those skills at your own operations before the habits drift back to ad-hoc tool-switching.
+    </div>
+  </div>
+
+  <div class="obs-card">
+    <div class="obs-title">There's an entire business-building workstream that exists nowhere in your calendar.</div>
+    <div class="obs-text">
+      Across Chrome and Safari: <strong>32+ visits to innovacean-site.vercel.app</strong>, GitHub (21), Web3Forms (46), Lovable (6), Loom (27), Adobe Photoshop web (9), a live <strong>randy-daems.vercel.app portfolio site</strong>, and a <strong>trainai-app.vercel.app</strong> prototype. None of this has a single calendar block. You're building Innovacean's web presence, a personal portfolio, and what looks like an AI training app — all in browser sessions that disappear into the noise. This work is real and meaningful, but without time protection it'll always get squeezed by whatever meeting or notification lands next.
+    </div>
+  </div>
+
+  <div class="obs-card">
+    <div class="obs-title">LinkedIn (85 Safari visits) is your most-used job search tool — but there's no outbound content in the data.</div>
+    <div class="obs-text">
+      You're reading LinkedIn heavily — <strong>85 Safari visits</strong> puts it in your top 3 domains. But the email data shows zero LinkedIn content creation, no drafts, no post publishing. You're consuming, not broadcasting. For a strategy exec positioning for a VP role while also building a coaching brand, LinkedIn is probably your highest-leverage visibility channel. Tanya's success story, your AI builder journey, the Innovacean website launch — all of those are LinkedIn posts that don't exist yet but could be generating inbound while you sleep.
+    </div>
+  </div>
+
+  <div class="obs-card">
+    <div class="obs-title">auditor.warrencountyohio.gov + minneapolisparks.org during work hours suggests a life transition is running in the background.</div>
+    <div class="obs-text">
+      Nine visits to the <strong>Warren County Ohio property assessor</strong> and 8 to <strong>Minneapolis parks</strong> during weekday work hours signals active relocation research — likely tied to wherever Pattern's Lehi HQ is pointing or a personal geographic transition. This isn't a time drain per se, but it means there's a major life planning thread running in parallel with job search, coaching, and website building. That's a lot of open loops competing for cognitive bandwidth during what should be focused work time.
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: GOAL ALIGNMENT ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">04</span> Goal Alignment</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px;font-style:italic">Goals inferred from behavior — no CLAUDE.md found. Add one to sharpen future analyses.</div>
+
+  <div class="goal-card">
+    <div class="goal-header">
+      <div>
+        <div class="goal-name">Land VP of International at Pattern</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Final round done · references sent Apr 30 · waiting on decision</div>
+      </div>
+      <div class="goal-pct" style="color:var(--accent5)">~5%</div>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" style="width:5%;background:var(--accent5)"></div></div>
+    <div class="goal-notes">
+      <strong>What's in data:</strong> One 45-min interview on calendar (Apr 28), 6+ email exchanges with Pattern team, references to Ethan sent Apr 30. LinkedIn (85 visits) shows active monitoring of the company and network. The process is in the right place — waiting mode. <strong>What's missing:</strong> No visible contingency pipeline. If Pattern declines or delays past mid-May, the last proactive outreach was the March 10 recruiter blast — 8 weeks ago. Indeed.com (3 Chrome visits) barely registers.
+    </div>
+  </div>
+
+  <div class="goal-card">
+    <div class="goal-header">
+      <div>
+        <div class="goal-name">Build Leland coaching practice</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Active clients: Tanya, Shawn, Bennett · Leland platform (94 Safari visits)</div>
+      </div>
+      <div class="goal-pct" style="color:var(--accent3)">~22%</div>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" style="width:22%;background:var(--accent3)"></div></div>
+    <div class="goal-notes">
+      <strong>What's working:</strong> Tanya is in round 3 of interviews — a live success story. New requests coming in (Bennett). Leland is generating inbound. <strong>What's not in data:</strong> Zero LinkedIn content about coaching wins. No profile optimization work visible. No testimonial collection. The practice grows purely through Leland's algorithm — not through any owned channel. Admin overhead (Messages 66 sessions + Tanya email chain) is consuming disproportionate time relative to actual coaching hours.
+    </div>
+  </div>
+
+  <div class="goal-card">
+    <div class="goal-header">
+      <div>
+        <div class="goal-name">Build AI skills + ship real automations (L2 bootcamp)</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">L2 cohort ends today · Claude (244 sessions) · ChatGPT + Gemini active</div>
+      </div>
+      <div class="goal-pct" style="color:var(--accent2)">~35%</div>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" style="width:35%;background:var(--accent2)"></div></div>
+    <div class="goal-notes">
+      <strong>What's working:</strong> The 3-AI-tool stack (Claude + ChatGPT + Gemini + Wispr Flow + Granola) shows genuine integration. 244 Claude sessions in 12 days = daily habit. The bootcamp runs 62% of your calendar. <strong>Critical transition:</strong> Today's L2 capstone is "Run Your Agents at Scale." The learning phase ends today. What happens tomorrow? The risk is the skills stay theoretical. The opportunity is immediate deployment against your own real drains — coaching admin, recruiter outreach, daily digest.
+    </div>
+  </div>
+
+  <div class="goal-card">
+    <div class="goal-header">
+      <div>
+        <div class="goal-name">Build Innovacean as a platform</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Website in progress · Vercel + Lovable + Web3Forms + GitHub active · trainai-app prototype visible</div>
+      </div>
+      <div class="goal-pct" style="color:var(--accent4)">~15%</div>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" style="width:15%;background:var(--accent4)"></div></div>
+    <div class="goal-notes">
+      <strong>Hidden workstream revealed by browser data:</strong> 32+ visits to innovacean-site.vercel.app, GitHub (21), Lovable AI builder (6), Web3Forms (46). You're also building a personal portfolio site (randy-daems.vercel.app) and what looks like a trainai-app prototype. This work is real and more advanced than your calendar suggests. <strong>The gap:</strong> DreamHost hosting removed (website lapsed), but Vercel build is active — suggests a migration in progress. Zero calendar time protecting this work means it only happens in gaps. PowerPoint (1.1 hrs) likely supports this effort too.
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: AUTOMATION OPPORTUNITIES ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">05</span> Automation Opportunities</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px;font-style:italic">Ranked by hours reclaimed × alignment to top goal. All estimates are drafts.</div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#1 · Ship Today</div>
+      <div class="opp-title">Leland Coaching Coordination Agent</div>
+    </div>
+    <div class="opp-outcome">"Session logistics run without me — clients get the right link, the right time, the right reminder, automatically."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">Tanya generated 8+ emails + iMessage threads for coordination: wrong Zoom links, rescheduling, payment confusion, session time changes. Messages app at 66 sessions/day confirms constant back-and-forth. Every new client multiplies this.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">Leland booking triggers auto-confirmation with correct Zoom link + calendar attachment. 24hr + 1hr reminders auto-send. Rescheduling request → auto-reply with 3 available slots. Payment confirmation → auto-logged. You only see exceptions.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-quick">Quick Win · Under 2 hrs</div>
+      <div class="hrs-badge">~1.5 hrs/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#2 · High Impact</div>
+      <div class="opp-title">Job Search Pipeline Agent</div>
+    </div>
+    <div class="opp-outcome">"My recruiter pipeline stays warm automatically and I always know exactly where every thread stands."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">March 10: 15+ recruiter emails sent manually in one morning (~2 hrs). Pattern tracked across scattered email threads with no system. No follow-up cadence. No pipeline view. If Pattern delays, this whole motion needs to restart from scratch.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">Agent monitors Gmail for recruiter threads. No reply in 10 days → drafts warm follow-up personalized to that firm. Live tracker: all open threads, last contact, status. New outreach personalizes at scale from your credential template. You review + send, never compose.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-medium">Medium Lift · Half-day</div>
+      <div class="hrs-badge">~2 hrs/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#3</div>
+      <div class="opp-title">Morning Priority Digest</div>
+    </div>
+    <div class="opp-outcome">"Every morning I see exactly what needs attention — nothing buried, nothing missed, nothing stale."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">Leland "you missed" emails, unread Pattern threads, Zoom card expired, DreamHost removed, Slack Pro ended, Webflow invite pending — all landing in the same inbox with no triage. Outlook at 91 sessions/day shows constant manual checking.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">7am daily: agent scans Gmail + Calendar + Leland. Ranked output: (1) Job search actions due today, (2) Coaching sessions + prep needed, (3) Platform admin expiring, (4) FYI. Delivered as email or Slack. ~5 min to process instead of 20 min of inbox triage.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-quick">Quick Win · Under 2 hrs</div>
+      <div class="hrs-badge">~1.5 hrs/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#4</div>
+      <div class="opp-title">Pre-Session Client Brief Generator</div>
+    </div>
+    <div class="opp-outcome">"I walk into every coaching session already knowing where my client is, what was said last time, and what they need today."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">Before each session, you manually recall email threads, prior session notes, client goals. With Tanya (8+ email threads), Shawn (complex VA situation + AI guidance), and Bennett (new), holding context manually is increasingly fragile. Granola is installed but not yet systematized.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">30 min pre-session: agent pulls all emails from that client + prior Granola notes + Leland session history. Generates 1-page brief: stated goals, what was covered, open items, suggested talking points. Delivered to your inbox or Claude chat. Walk in prepared.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-medium">Medium Lift · Half-day</div>
+      <div class="hrs-badge">~1 hr/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#5</div>
+      <div class="opp-title">LinkedIn Content Agent (Coaching Wins → Posts)</div>
+    </div>
+    <div class="opp-outcome">"My coaching brand grows on LinkedIn automatically — every client win becomes a post while I'm doing other things."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">85 LinkedIn visits in Safari = heavy consumption. Zero LinkedIn content visible in data. Tanya moving to round 3 interviews is a compelling story. Your AI builder journey, the Innovacean site launch, the bootcamp capstone today — all LinkedIn-worthy, none posted.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">After a coaching win (client gets interview, offer, promotion), agent drafts LinkedIn post in your voice. Weekly: surfaces one insight from your sessions as a thought leadership post draft. Monthly: compiles a "what I've been building" update. You review + post in 2 minutes.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-medium">Medium Lift · Half-day</div>
+      <div class="hrs-badge">~2 hrs/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+
+  <div class="opp-card">
+    <div class="opp-header">
+      <div class="opp-rank">#6</div>
+      <div class="opp-title">Innovacean Website Launch Agent</div>
+    </div>
+    <div class="opp-outcome">"Innovacean.com is live, professional, and generating inbound — without me hand-managing every update."</div>
+    <div class="opp-grid">
+      <div>
+        <div class="opp-fl">What's happening today</div>
+        <div class="opp-fv">32+ visits to Vercel preview URLs, Web3Forms (46 visits), Lovable AI builder, GitHub — you're actively building but iterating manually. DreamHost was removed. Webflow invite arrived today. The site is being built in stolen browser time with no calendar protection.</div>
+      </div>
+      <div>
+        <div class="opp-fl">What the automated version looks like</div>
+        <div class="opp-fv">Agent handles: (1) writing + updating copy based on your current positioning, (2) generating case studies from coaching email threads, (3) weekly content refresh from your LinkedIn posts, (4) contact form → CRM pipeline. You direct strategy, AI handles production.</div>
+      </div>
+    </div>
+    <div class="opp-footer">
+      <div class="effort-badge effort-big">Big Build · Multi-session</div>
+      <div class="hrs-badge">~3 hrs/week reclaimed</div>
+      <div class="draft-tag">DRAFT</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: DATA SOURCES ══ -->
+<div class="section">
+  <div class="section-title"><span class="section-num">06</span> Data Sources</div>
+  <div class="card">
+    <div class="src-row">
+      <div class="src-dot" style="background:var(--accent3)"></div>
+      <div><div class="src-name">Mac Screen Time (knowledgeC.db)</div><div class="src-range">Apr 15 – May 5, 2026 · 4,252 app sessions · 12 weekdays (Apr 22–26 gap = travel) · Full access</div></div>
+      <div class="src-status s-ok">Full</div>
+    </div>
+    <div class="src-row">
+      <div class="src-dot" style="background:var(--accent3)"></div>
+      <div><div class="src-name">Chrome History (Profile 3 — innovacean@gmail.com)</div><div class="src-range">Feb 2026 – May 5, 2026 · 464 filtered visits (weekdays 8am–6:30pm) · Work-focused profile</div></div>
+      <div class="src-status s-ok">Full</div>
+    </div>
+    <div class="src-row">
+      <div class="src-dot" style="background:var(--accent3)"></div>
+      <div><div class="src-name">Safari History</div><div class="src-range">Apr 2025 – May 5, 2026 · 689 filtered visits · Primary browser before Chrome switch</div></div>
+      <div class="src-status s-ok">Full</div>
+    </div>
+    <div class="src-row">
+      <div class="src-dot" style="background:var(--accent3)"></div>
+      <div><div class="src-name">Google Calendar (rdaems@innovacean.com + quantumSCALE)</div><div class="src-range">Apr 14 – May 5, 2026 · All events · Full owner access (quantumSCALE: reader only)</div></div>
+      <div class="src-status s-ok">Full</div>
+    </div>
+    <div class="src-row">
+      <div class="src-dot" style="background:var(--accent3)"></div>
+      <div><div class="src-name">Gmail (rdaems@innovacean.com)</div><div class="src-range">Mar 1 – May 5, 2026 · Inbox + Sent · 50+ threads analyzed</div></div>
+      <div class="src-status s-ok">Full</div>
+    </div>
+    <div class="src-row" style="border-bottom:none">
+      <div class="src-dot" style="background:var(--accent4)"></div>
+      <div><div class="src-name">Slack (lelandaibuilders.slack.com)</div><div class="src-range">Apr 21 – May 5, 2026 · Low activity · 4 outbound messages · Innovacean Slack Pro trial expired May 2</div></div>
+      <div class="src-status s-partial">Low signal</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  Time Audit — May 5, 2026 &nbsp;·&nbsp; Randy Daems &nbsp;·&nbsp; Part of my AI Builder Automation Portfolio
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "ai-builder-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node api/roadmap.js"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.3.0",
+    "vercel": "^39.0.0"
+  }
+}
