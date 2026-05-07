@@ -433,23 +433,158 @@
 </div>
 
 
+<!-- ══ SECTION: SPRINT 2 DELIVERABLES ══ -->
+<div class="section">
+  <div class="section-label">Sprint 2 — May 7, 2026</div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--rust)">10</div>
+      <div class="stat-title">Automation ideas tracked</div>
+      <div class="stat-body">Live Notion database wired to a drag-and-drop kanban board. Cards move in the browser; status updates in Notion in real time.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--gold)">3</div>
+      <div class="stat-title">Systems shipped today</div>
+      <div class="stat-body">Dashboard, Notion backend, and automation advisor agent — all live before the session ended. Each one usable on its own, each one feeding the next.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--sage)">60s</div>
+      <div class="stat-title">Advisor briefing cadence</div>
+      <div class="stat-body">The advisor agent reads the live roadmap and Claude Code session history, then outputs a prioritized briefing — what's stalled, what's moving, and one automation to add next.</div>
+    </div>
+  </div>
+
+  <div class="auto-cards-grid">
+
+    <!-- Sprint 2 · #1 -->
+    <div class="auto-card">
+      <div class="card-num">1</div>
+      <div class="card-badge-row"><span class="effort-badge effort-medium">Medium Lift</span></div>
+      <div class="card-title">AI Builder Kanban Dashboard</div>
+      <div class="card-outcome">Every automation idea has a home — visible, ranked, and moveable without touching a spreadsheet or a Notion page.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">What it is</div>
+          <div class="row-value">A drag-and-drop kanban board with four columns — Suggested, To Build, In Progress, Done. Ten automation ideas as cards, each with priority, effort, outcome, and full scope in a click-to-open modal.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">How it works</div>
+          <div class="row-value">Board fetches card positions from the Notion database on load. Dragging a card to a new column fires a PATCH to <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">/api/roadmap</code>, updating Status in Notion instantly. No manual sync needed.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Impact</div>
+          <div class="row-value"><strong>Roadmap decisions happen in the browser, not in your head.</strong> Drag to promote, deprioritize, or mark done — Notion stays current automatically. The dashboard is the working surface; Notion is the source of truth.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Shipped</div>
+      </div>
+    </div>
+
+    <!-- Sprint 2 · #2 -->
+    <div class="auto-card">
+      <div class="card-num">2</div>
+      <div class="card-badge-row"><span class="effort-badge effort-quick">Quick Win</span></div>
+      <div class="card-title">Notion Automation Roadmap Backend</div>
+      <div class="card-outcome">The roadmap lives in Notion and syncs to every surface automatically — no manual copy-paste between tools.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">What it is</div>
+          <div class="row-value">A Notion database with Name, Status (Suggested / To Build / In Progress / Done), Priority, Description, and Project Spec fields. Ten automation ideas pre-loaded. Connected to the dashboard via a Vercel serverless API.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">How it works</div>
+          <div class="row-value">The <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">GET /api/roadmap</code> endpoint queries the database and returns all rows. <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">PATCH</code> updates Status by Notion page ID. Both endpoints are live in production with NOTION_TOKEN stored as a Vercel env var.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Impact</div>
+          <div class="row-value"><strong>The roadmap is the single source of truth for every future automation.</strong> Any agent, any dashboard, any tool that needs to know what you're building reads from one place. Everything downstream stays aligned automatically.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Shipped</div>
+      </div>
+    </div>
+
+    <!-- Sprint 2 · #3 -->
+    <div class="auto-card">
+      <div class="card-num">3</div>
+      <div class="card-badge-row"><span class="effort-badge effort-quick">Quick Win</span></div>
+      <div class="card-title">Automation Advisor Agent</div>
+      <div class="card-outcome">Every session starts with a 60-second briefing on where the roadmap stands — no manual review, no context loss between sessions.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">What it is</div>
+          <div class="row-value">A Claude Code agent that reads the live Notion roadmap and recent session history, then outputs a structured briefing: current priorities, any items that have stalled, and one specific automation to add or advance next.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">How it works</div>
+          <div class="row-value">Triggered via the <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">/automation-advisor</code> skill in Claude Code. Pulls roadmap rows via the Notion MCP, cross-references with session transcripts and memory, and generates the briefing in under 60 seconds.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Impact</div>
+          <div class="row-value"><strong>Cold-start problem solved.</strong> Every new Claude Code session resumes with full roadmap context — no re-explaining what you're building, no decisions made from stale mental models. The advisor keeps priorities honest as the backlog grows.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Shipped</div>
+      </div>
+    </div>
+
+  </div><!-- end auto-cards-grid -->
+
+  <!-- Live URLs -->
+  <div style="margin-top:28px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:22px 24px;">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px">Live Pages</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-placeholder);width:80px;flex-shrink:0">Time Audit</span>
+        <a href="https://ai-builder-livid.vercel.app/time-audit.html" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue, #4a6fa5);text-decoration:none;font-family:Georgia,serif;font-style:italic">ai-builder-livid.vercel.app/time-audit.html ↗</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-placeholder);width:80px;flex-shrink:0">Plan</span>
+        <a href="https://ai-builder-livid.vercel.app/ai-builder-plan.html" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue, #4a6fa5);text-decoration:none;font-family:Georgia,serif;font-style:italic">ai-builder-livid.vercel.app/ai-builder-plan.html ↗</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-placeholder);width:80px;flex-shrink:0">Dashboard</span>
+        <a href="https://ai-builder-livid.vercel.app/ai-builder-dashboard.html" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue, #4a6fa5);text-decoration:none;font-family:Georgia,serif;font-style:italic">ai-builder-livid.vercel.app/ai-builder-dashboard.html ↗</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
 <!-- ══ SECTION 03: MY SYSTEM ══ -->
 <div class="section">
   <div class="section-label">My System</div>
   <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px">Each sprint builds on the last. Sprint 1 is now — the automations above. Sprints 2–6 are the full stack.</p>
 
   <div class="sprint-grid">
-    <div class="sprint-card active">
-      <div class="sprint-card-label">Sprint 1 — Now</div>
+    <div class="sprint-card">
+      <div class="sprint-card-label">Sprint 1 — Done</div>
       <div class="sprint-card-num">S1</div>
       <div class="sprint-card-title">Time Audit &amp; Automation Plan</div>
-      <div class="sprint-status active-status">In Progress</div>
+      <div class="sprint-status">✓ Complete</div>
     </div>
-    <div class="sprint-card">
-      <div class="sprint-card-label">Sprint 2</div>
+    <div class="sprint-card active">
+      <div class="sprint-card-label">Sprint 2 — Now</div>
       <div class="sprint-card-num">S2</div>
-      <div class="sprint-card-title">Deployed Website + Data Collection Tool</div>
-      <div class="sprint-status">Coming in Sprint 2</div>
+      <div class="sprint-card-title">Dashboard + Notion Backend + Advisor Agent</div>
+      <div class="sprint-status active-status">In Progress</div>
     </div>
     <div class="sprint-card">
       <div class="sprint-card-label">Sprint 3</div>
