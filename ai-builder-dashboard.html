@@ -857,53 +857,40 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
   </div>
   <div class="board" style="grid-template-columns: repeat(3, minmax(240px,1fr))">
 
-    <!-- Leland Message Triage -->
+    <!-- Leland Coaching Coordination -->
     <div class="col col-to-build" style="min-height:auto">
       <div class="col-header">
-        <span class="col-title" style="color:var(--rust)">Leland Message Triage</span>
-        <span class="col-count" style="background:var(--rust-light);color:var(--rust)">3 sub-builds</span>
+        <span class="col-title" style="color:var(--rust)">Leland Coaching Coordination</span>
+        <span class="col-count" style="background:var(--rust-light);color:var(--rust)">2 sub-builds</span>
       </div>
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.6">
-        Gmail-triggered browser automation: detects Leland notification → opens inbox → reads thread + client context → drafts reply in Randy's voice → one-click approve &amp; send.
+        Gmail-based triage agent: reads Leland notification emails, classifies message type (prospect / discovery call / client material), drafts reply in Randy's voice, drops into Gmail as a ready-to-send draft. Calendar acceptance stays manual. No auto-send.
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
 
         <div class="kanban-card" style="cursor:default">
           <div class="card-top">
             <span class="priority-badge priority-high">Sub-build 1</span>
-            <span class="effort-tag">~2h</span>
+            <span class="effort-tag">~20 min</span>
           </div>
-          <div class="card-name">Gmail watcher + inbox navigator</div>
-          <div class="card-desc">Detects notification email, extracts sender name, navigates to coach.joinleland.com/inbox, opens correct thread, returns full message + client context as structured text.</div>
+          <div class="card-name">Gmail reader + classifier</div>
+          <div class="card-desc">Searches Gmail for unread Leland notification emails, extracts message content and sender name, classifies each as: prospect_inquiry, discovery_call, or client_material. Prints a clean summary.</div>
           <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
             <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
-            <div style="font-size:11px;color:var(--text-muted)">Given any notification email, reliably opens the correct thread and outputs message + context. Test: Aga J. &amp; Nuria E. notifications.</div>
+            <div style="font-size:11px;color:var(--text-muted)">Running against inbox returns correctly labeled list of last 5 Leland messages with no misclassifications.</div>
           </div>
         </div>
 
         <div class="kanban-card" style="cursor:default">
           <div class="card-top">
             <span class="priority-badge priority-medium">Sub-build 2</span>
-            <span class="effort-tag">~2–3h</span>
+            <span class="effort-tag">~35 min</span>
           </div>
-          <div class="card-name">Context-aware response drafter</div>
-          <div class="card-desc">Identifies message type (new lead / active client / appointment), drafts reply in Randy's voice using sent messages as style anchors. Surfaces draft for review.</div>
+          <div class="card-name">Draft generator</div>
+          <div class="card-desc">Takes classified messages from sub-build 1, generates a reply for each in Randy's voice using 3–5 example sent replies as style reference. Pushes each as a Gmail draft for one-click review and send.</div>
           <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
             <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
-            <div style="font-size:11px;color:var(--text-muted)">Draft produced in &lt;30s. Sendable as-is at least 6/10 times without edits.</div>
-          </div>
-        </div>
-
-        <div class="kanban-card" style="cursor:default">
-          <div class="card-top">
-            <span class="priority-badge priority-low">Sub-build 3</span>
-            <span class="effort-tag">~1–2h</span>
-          </div>
-          <div class="card-name">Review + send loop</div>
-          <div class="card-desc">Randy reviews draft, edits inline, clicks Approve. Script types message into Leland reply box and sends. Marks Gmail notification read. Logs to Notion tracking table.</div>
-          <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)">
-            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Done when</div>
-            <div style="font-size:11px;color:var(--text-muted)">Full loop end-to-end: notification in → response sent on Leland → Gmail read → log written. Zero manual steps.</div>
+            <div style="font-size:11px;color:var(--text-muted)">A test run produces 2 drafts you'd actually send with minimal editing.</div>
           </div>
         </div>
 
@@ -911,12 +898,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
       <div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border-light)">
         <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Out of v1</div>
         <div style="font-size:11px;color:var(--text-muted);line-height:1.7">
-          · Appointment accept/reject (calendar check — v2)<br>
-          · Pricing &amp; package negotiation threads<br>
-          · Leland Opportunities (new inbound leads)<br>
-          · Auto-send without review
+          · Auto-sending any message (always drafts only)<br>
+          · Calendar management or discovery call acceptance<br>
+          · Memory of past conversation history per client<br>
+          · Handling Leland platform UI directly (web scraping)<br>
+          · Multi-turn thread context
         </div>
       </div>
+      <div style="margin-top:10px;font-size:10px;color:var(--text-placeholder)">Scoped 2026-05-07 · Before sub-build 2: collect 3–5 example replies as voice reference</div>
     </div>
 
   </div>
