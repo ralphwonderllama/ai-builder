@@ -184,8 +184,7 @@
     </div>
     <div class="header-right">
       <div class="goal-pill"><div class="goal-dot"></div>Goal: Bootcamp → Innovacean + TrainAI app</div>
-      <div class="header-date">May 5, 2026</div>
-      <div class="header-note">No CLAUDE.md · goal inferred from behavior · update when Pattern decision lands</div>
+      <div class="header-date" id="header-date"></div>
     </div>
   </div>
 </div>
@@ -615,9 +614,15 @@
 
 <!-- ══ FOOTER ══ -->
 <div class="footer">
-  AI Builder Automation Portfolio — May 5, 2026 &nbsp;·&nbsp; Built in L2 &nbsp;·&nbsp; <a href="time-audit.html">Full Time Audit</a>
+  AI Builder Automation Portfolio — <span id="footer-date"></span> &nbsp;·&nbsp; Built in L2 &nbsp;·&nbsp; <a href="time-audit.html">Full Time Audit</a>
 </div>
 
 </div>
+<script>
+  const d = new Date();
+  const label = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('header-date').textContent = label;
+  document.getElementById('footer-date').textContent = label;
+</script>
 </body>
 </html>
