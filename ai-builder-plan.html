@@ -759,6 +759,125 @@
 </div>
 
 
+<!-- ══ SECTION: SPRINT 5 DELIVERABLES ══ -->
+<div class="section">
+  <div class="section-label">Sprint 5 — May 12, 2026</div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--rust)">21</div>
+      <div class="stat-title">Nodes in the live workflow</div>
+      <div class="stat-body">Schedule trigger, LLM routing chain, parse &amp; normalize code node, signal-level switch, three branch paths with LLM chains and Gmail draft actions — all wired, tested, and verified end-to-end.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--gold)">3</div>
+      <div class="stat-title">Signal branches routing correctly</div>
+      <div class="stat-body">High Signal (score ≥7) → full 8-section executive briefing. Moderate Signal (score &lt;7) → 3-section monitoring note. Low Signal / Noise → structured discard log. Each branch verified against a realistic marketplace intelligence test case.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--sage)">0</div>
+      <div class="stat-title">Emails auto-sent</div>
+      <div class="stat-body">Every output goes to Gmail Drafts — never sends without review. [INTEL], [MONITOR], and [DISCARDED] subject prefixes make the draft queue scannable in seconds.</div>
+    </div>
+  </div>
+
+  <div class="auto-cards-grid">
+
+    <!-- Sprint 5 · #1 -->
+    <div class="auto-card">
+      <div class="card-num">1</div>
+      <div class="card-badge-row"><span class="effort-badge effort-big">Big Build</span></div>
+      <div class="card-title">Marketplace Intelligence Briefing — v2</div>
+      <div class="card-outcome">Marketplace news is scored, routed, and turned into executive briefings automatically — delivered to Gmail Drafts for review before anything reaches the inbox.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">Tool</div>
+          <div class="row-value">n8n Cloud</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Workflow</div>
+          <div class="row-value"><strong>Marketplace Intelligence Briefing — v2</strong></div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">What it does</div>
+          <div class="row-value">Scores each incoming marketplace news item against a signal vs. noise framework using Claude Opus 4.7, then routes to a full 8-section executive briefing, a 3-section monitoring note, or a structured noise log — all saved as Gmail Drafts for review.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Trigger</div>
+          <div class="row-value">Daily schedule, 06:00</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Active</div>
+      </div>
+    </div>
+
+    <!-- Sprint 5 · #2 -->
+    <div class="auto-card">
+      <div class="card-num">2</div>
+      <div class="card-badge-row"><span class="effort-badge effort-medium">Medium Lift</span></div>
+      <div class="card-title">Agentic Signal Routing Layer</div>
+      <div class="card-outcome">Every news item is classified against a strict signal vs. noise framework before a single briefing word is written — only items that earn it get through.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">What it is</div>
+          <div class="row-value">A Claude Opus 4.7 LLM chain that classifies each incoming item and returns 8 structured fields: signal score (1–10), development category, primary platform, region, pass/fail reason, relevant wiki articles, and recommended next action.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">How it works</div>
+          <div class="row-value">Schedule trigger fires → routing chain runs Claude Opus 4.7 with the full signal vs. noise framework → structured output parser enforces 8-field schema → Parse &amp; Normalize code node validates all fields, applies safe fallbacks, and merges source fields back for downstream use.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Impact</div>
+          <div class="row-value"><strong>Noise never reaches the briefing stage.</strong> The routing call costs ~$0.015 per item; the full briefing call costs ~$0.30. Filtering at the routing stage makes the system economically viable at daily volume.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Shipped</div>
+      </div>
+    </div>
+
+    <!-- Sprint 5 · #3 -->
+    <div class="auto-card">
+      <div class="card-num">3</div>
+      <div class="card-badge-row"><span class="effort-badge effort-medium">Medium Lift</span></div>
+      <div class="card-title">3-Branch Briefing Pipeline</div>
+      <div class="card-outcome">High-value signals become full executive briefings. Watchlist items get a monitoring note. Noise gets logged and filed — no item is ever silently dropped.</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-label">What it is</div>
+          <div class="row-value">A Switch node routes on signal score and recommended action: High Signal (≥7) → Claude Sonnet 4.6 full briefing → Gmail <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">[INTEL]</code>. Moderate Signal (&lt;7) → Sonnet monitoring note → Gmail <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">[MONITOR]</code>. Noise → Code node log → Gmail <code style="font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px">[DISCARDED]</code>.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">How it works</div>
+          <div class="row-value">Branch 1 uses the full 400–700 word briefing system prompt (from the knowledge wiki). Branch 2 uses a 150-word monitoring note format with upgrade criteria. Branch 3 runs no LLM at all — a Code node formats routing metadata into a structured log block.</div>
+        </div>
+        <div class="card-row">
+          <div class="row-label">Impact</div>
+          <div class="row-value"><strong>The [MONITOR] branch is the key design decision.</strong> Moderate-signal items don't get silently discarded — they land in a scannable draft queue with explicit upgrade criteria. When a related development follows, the watchlist already has the context.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-hrs-num" style="font-size:18px;color:var(--sage)">Live</div>
+          <div class="card-hrs-label">Deployed</div>
+        </div>
+        <div class="status-pill" style="background:var(--sage-light);color:var(--sage);border-color:rgba(74,124,94,.2)">Shipped</div>
+      </div>
+    </div>
+
+  </div><!-- end auto-cards-grid -->
+</div>
+
+
 <!-- ══ SECTION 03: MY SYSTEM ══ -->
 <div class="section">
   <div class="section-label">My System</div>
